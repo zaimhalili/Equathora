@@ -3,36 +3,11 @@ import React, { useEffect, useState } from 'react';
 import './Statistics.css';
 import { useUserStats } from '../../context/UserStatsContext';
 import { formatTopicLabel } from '../../lib/utils';
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, Rectangle, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { FaSpinner } from 'react-icons/fa';
 import { difficultyDisplayRank, formatDifficultyLabel, getStatisticsDifficultyColor, normalizeDifficultyKey, withAlpha } from '@/hooks/useStatisticsColors';
-
-const ChartTooltip = ({ active, payload, label, formatValue }) => {
-  const visibleItems = (payload || []).filter((item) => Number(item.value) > 0);
-  if (!active || visibleItems.length === 0) return null;
-
-  return (
-    <div className="pointer-events-none z-50 min-w-36 rounded-2xl border bg-(--secondary-color) px-4 py-3 text-(--main-color) shadow-2xl backdrop-blur-xl">
-      <p className="mb-2 text-xs font-medium text-(--mid-main-secondary)">{label}</p>
-      <div className="grid gap-1.5">
-        {visibleItems.map((item) => (
-          <div className="flex items-center justify-between gap-5 text-sm" key={item.dataKey || item.name}>
-            <span className="flex items-center gap-2 font-medium">
-              <i
-                className="size-2.5 shrink-0 rounded-full"
-                style={{ backgroundColor: item.color || item.payload?.fill }}
-              />
-              {item.name}
-            </span>
-            <strong className="font-semibold">
-              {formatValue ? formatValue(item.value, item.name) : item.value}
-            </strong>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
+import ChartTooltip from '../../components/ui/ChartTooltip';
+import AccuracyProgressBar from '../../components/ui/AccuracyProgressBar';
 
 const Statistics = () => {
   const { stats, loading } = useUserStats();
@@ -61,9 +36,10 @@ const Statistics = () => {
   const difficultyPerformance = Array.isArray(stats.difficultyPerformance) ? stats.difficultyPerformance : [];
   const activeDifficultyPerformance = difficultyPerformance.filter((difficulty) => difficulty.solved > 0);
   const totalSolvedFromHistory = activeDifficultyPerformance.reduce((total, difficulty) => total + difficulty.solved, 0);
-  const difficultyKeys = Object.keys(difficultyDisplayRank).sort(
-    (a, b) => difficultyDisplayRank[a] - difficultyDisplayRank[b]
-  );
+  const difficultyKeys = [...new Set(difficultyBreakdown
+    .map((difficulty) => normalizeDifficultyKey(difficulty.key))
+    .filter((key) => key && difficultyDisplayRank[key] !== undefined))]
+    .sort((a, b) => difficultyDisplayRank[a] - difficultyDisplayRank[b]);
   const getDifficultyColorForKey = (key) => getStatisticsDifficultyColor(normalizeDifficultyKey(key));
   const hasWeeklyActivity = weeklyDifficultyProgress.some((week) => week.total > 0);
   const hasDifficultyData = activeDifficultyPerformance.length > 0;
@@ -175,7 +151,17 @@ const Statistics = () => {
                   stackId="difficulty"
                   fill={getDifficultyColorForKey(key)}
                   maxBarSize={40}
-                  radius={[6, 6, 6, 6]}
+                  shape={(shapeProps) => {
+                    const topDifficulty = [...difficultyKeys].reverse().find(
+                      (difficultyKey) => Number(shapeProps.payload?.[difficultyKey]) > 0
+                    );
+                    return (
+                      <Rectangle
+                        {...shapeProps}
+                        radius={key === topDifficulty ? [6, 6, 0, 0] : 0}
+                      />
+                    );
+                  }}
                 />
               ))}
             </BarChart>
@@ -288,16 +274,10 @@ const Statistics = () => {
                     </div>
                     <strong>{topic.accuracy}%</strong>
                   </div>
-                  <div
-                    className="topic-performance-track"
-                    role="meter"
-                    aria-label={`${formatTopicLabel(topic.topic)} accuracy`}
-                    aria-valuemin="0"
-                    aria-valuemax="100"
-                    aria-valuenow={topic.accuracy}
-                  >
-                    <span style={{ width: `${topic.accuracy}%` }} />
-                  </div>
+                  <AccuracyProgressBar
+                    accuracy={topic.accuracy}
+                    label={`${formatTopicLabel(topic.topic)} accuracy`}
+                  />
                 </article>
               ))}
             </div>

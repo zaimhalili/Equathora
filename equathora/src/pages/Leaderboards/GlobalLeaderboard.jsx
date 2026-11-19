@@ -221,7 +221,7 @@ const GlobalLeaderboard = () => {
                     <p role="alert">{error}</p>
                     <button
                         onClick={fetchLeaderboardData}
-                        className="mt-4 cursor-pointer rounded-lg bg-(--accent-color) px-4 py-2 text-white transition hover:opacity-90"
+                        className="pt-4 cursor-pointer rounded-lg bg-(--accent-color) px-4 py-2 text-white transition hover:opacity-90"
                     >
                         Retry
                     </button>

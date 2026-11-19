@@ -3,7 +3,7 @@ import { leaderboardPanelClass } from './leaderboardStyles';
 
 const LeaderboardSkeleton = () => (
     <article className={`${leaderboardPanelClass} animate-pulse motion-reduce:animate-none`} aria-busy="true" aria-label="Loading leaderboard">
-        <div className="space-y-3">
+        <div className="flex flex-col gap-3">
             <div className="h-[30px] w-[min(300px,55%)] rounded-full bg-[linear-gradient(100deg,color-mix(in_srgb,var(--secondary-color)_7%,var(--main-color))_25%,color-mix(in_srgb,var(--secondary-color)_14%,var(--main-color))_45%,color-mix(in_srgb,var(--secondary-color)_7%,var(--main-color))_65%)]" />
             <div className="h-[13px] w-[min(420px,78%)] rounded-full bg-[linear-gradient(100deg,color-mix(in_srgb,var(--secondary-color)_7%,var(--main-color))_25%,color-mix(in_srgb,var(--secondary-color)_14%,var(--main-color))_45%,color-mix(in_srgb,var(--secondary-color)_7%,var(--main-color))_65%)]" />
         </div>

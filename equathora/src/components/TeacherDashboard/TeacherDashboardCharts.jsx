@@ -14,15 +14,9 @@ import {
     YAxis
 } from 'recharts';
 import { FaChevronDown, FaTimes, FaCheck } from 'react-icons/fa';
+import ChartTooltip from '../ui/ChartTooltip';
 
 const cardClass = 'flex min-w-0 flex-col gap-4 rounded-xl border border-(--french-gray)/50 bg-(--white) p-4 sm:p-5';
-const tooltipStyle = {
-    borderRadius: 10,
-    borderColor: 'var(--french-gray)',
-    background: 'var(--white)',
-    color: 'var(--secondary-color)',
-    fontSize: 11
-};
 const supportBands = [
     { name: 'On track', minimum: 80, color: 'var(--easy)' },
     { name: 'Developing', minimum: 65, color: 'var(--medium)' },
@@ -90,7 +84,7 @@ export function PracticeActivityChart({ activity }) {
                                 <span className='text-xs text-(--secondary-color)/70 font-medium'>{correct.toLocaleString()}</span>
                             </div>
                             <div className="flex gap-1.5 text-(--secondary-color) text-2xl items-center font-medium">
-                                <FaTimes className='text-sm text-white bg-(--accent-color) rounded-full p-1' />
+                                <FaTimes className='text-sm text-white bg-(--incorrect-answer-color) rounded-full p-1' />
                                 Incorrect
                                 <span className='text-xs text-(--secondary-color)/70 font-medium'>{incorrect.toLocaleString()}</span>
                             </div>
@@ -105,8 +99,11 @@ export function PracticeActivityChart({ activity }) {
                                 <CartesianGrid vertical={false} stroke="var(--french-gray)" strokeDasharray="3 4" />
                                 <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fill: 'var(--mid-main-secondary)', fontSize: 10 }} />
                                 <YAxis allowDecimals={false} width={32} tickLine={false} axisLine={false} tick={{ fill: 'var(--mid-main-secondary)', fontSize: 9 }} />
-                                <Tooltip cursor={{ fill: 'var(--main-color)' }} contentStyle={tooltipStyle} />
-                                <Bar dataKey="incorrect" name="Incorrect" stackId="answers" fill="var(--accent-color)" radius={0} />
+                                <Tooltip
+                                    cursor={{ fill: 'var(--main-color)' }}
+                                    content={<ChartTooltip formatValue={(value) => `${Number(value).toLocaleString()} answers`} />}
+                                />
+                                <Bar dataKey="incorrect" name="Incorrect" stackId="answers" fill="var(--incorrect-answer-color)" radius={0} />
                                 <Bar dataKey="correct" name="Correct" stackId="answers" fill="var(--easy)" radius={[4, 4, 0, 0]} />
                             </BarChart>
                         </ResponsiveContainer>
@@ -136,8 +133,8 @@ export function AccuracyTrendChart({ activity }) {
                             <CartesianGrid vertical={false} stroke="var(--french-gray)" strokeDasharray="3 4" />
                             <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fill: 'var(--mid-main-secondary)', fontSize: 10 }} />
                             <YAxis domain={[0, 100]} ticks={[0, 50, 100]} tickFormatter={(value) => `${value}%`} width={38} tickLine={false} axisLine={false} tick={{ fill: 'var(--mid-main-secondary)', fontSize: 9 }} />
-                            <Tooltip formatter={(value) => [`${value}%`, 'Accuracy']} contentStyle={tooltipStyle} />
-                            <Line type="monotone" dataKey="accuracy" name="Accuracy" stroke="var(--rare-blue)" strokeWidth={3} dot={{ r: 3, fill: 'var(--rare-blue)' }} activeDot={{ r: 5 }} />
+                            <Tooltip content={<ChartTooltip formatValue={(value) => `${value}%`} />} />
+                            <Line type="monotone" dataKey="accuracy" name="Accuracy" stroke="var(--accent-color)" strokeWidth={3} dot={{ r: 3, fill: 'var(--accent-color)' }} activeDot={{ r: 5 }} />
                         </LineChart>
                     </ResponsiveContainer>
                 </div>
@@ -164,10 +161,10 @@ export function StudentSupportChart({ students }) {
                     <div className="relative h-48 min-w-0" role="img" aria-label="Donut chart grouping students by accuracy: on track 80 percent or above, developing 65 to 79 percent, needs support below 65 percent">
                         <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                             <PieChart>
-                                <Pie data={data.filter((item) => item.value > 0)} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="88%" paddingAngle={3}>
+                                <Pie data={data.filter((item) => item.value > 0)} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="88%" paddingAngle={3} cornerRadius={8}>
                                     {data.filter((item) => item.value > 0).map((item) => <Cell key={item.name} fill={item.color} />)}
                                 </Pie>
-                                <Tooltip formatter={(value, name) => [`${value} ${Number(value) === 1 ? 'student' : 'students'}`, name]} contentStyle={tooltipStyle} />
+                                <Tooltip content={<ChartTooltip formatValue={(value) => `${value} ${Number(value) === 1 ? 'student' : 'students'}`} />} />
                             </PieChart>
                         </ResponsiveContainer>
                         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
@@ -209,10 +206,10 @@ export function AssignmentProgressChart({ assignments }) {
                     <div className="relative h-48 min-w-0" role="img" aria-label={`Donut chart of assignment submissions: ${complete} submitted and ${remaining} awaiting submission`}>
                         <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                             <PieChart>
-                                <Pie data={data.filter((item) => item.value > 0)} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="88%" paddingAngle={3}>
+                                <Pie data={data.filter((item) => item.value > 0)} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="88%" paddingAngle={3} cornerRadius={8}>
                                     {data.filter((item) => item.value > 0).map((item) => <Cell key={item.name} fill={item.color} />)}
                                 </Pie>
-                                <Tooltip formatter={(value) => [Number(value).toLocaleString(), 'Submissions']} contentStyle={tooltipStyle} />
+                                <Tooltip content={<ChartTooltip formatValue={(value) => `${Number(value).toLocaleString()} submissions`} />} />
                             </PieChart>
                         </ResponsiveContainer>
                         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
@@ -249,7 +246,7 @@ export function MistakeTopicChart({ mistakes }) {
     const data = [...totals].map(([name, value], index) => ({
         name,
         value,
-        color: ['var(--accent-color)', 'var(--challenging)', 'var(--medium)', 'var(--rare-blue)', 'var(--mid-main-secondary)'][index % 5]
+        color: ['var(--accent-color)', 'var(--incorrect-answer-color)', 'var(--dark-accent-color)'][index % 3]
     }));
 
     return (
@@ -260,10 +257,10 @@ export function MistakeTopicChart({ mistakes }) {
                     <div className="relative h-48 min-w-0" role="img" aria-label="Donut chart of repeated incorrect attempts grouped by topic">
                         <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                             <PieChart>
-                                <Pie data={data} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="88%" paddingAngle={3}>
+                                <Pie data={data} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="88%" paddingAngle={3} cornerRadius={8}>
                                     {data.map((item) => <Cell key={item.name} fill={item.color} />)}
                                 </Pie>
-                                <Tooltip formatter={(value) => [`${value} retries`, 'Practice']} contentStyle={tooltipStyle} />
+                                <Tooltip content={<ChartTooltip formatValue={(value) => `${value} retries`} />} />
                             </PieChart>
                         </ResponsiveContainer>
                         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">

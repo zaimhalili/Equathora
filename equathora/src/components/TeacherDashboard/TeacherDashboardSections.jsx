@@ -99,13 +99,15 @@ export function ClassHeading({ activeClass, studentCount, classes, onClassChange
                 </select>
                 <FaChevronDown aria-hidden="true" className="pointer-events-none absolute right-2 text-[9px] text-(--mid-main-secondary)" />
             </label>
-            <AccentButton
-                text={<FaTrash aria-hidden="true" />}
+            <button
+                type="button"
                 onClick={onDeleteClass}
                 title="Delete class"
-                ariaLabel={`Delete ${activeClass.name} class`}
-                className="h-9 w-9 shrink-0 rounded-xl p-0"
-            />
+                aria-label={`Delete ${activeClass.name} class`}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-(--accent-color) p-0 text-(--white) transition-all hover:brightness-95 active:scale-95"
+            >
+                <FaTrash aria-hidden="true" className="h-5 w-5" />
+            </button>
             <div className="flex w-full items-center justify-between gap-3 rounded-xl bg-(--main-color)/70 px-3 py-2 sm:w-auto sm:min-w-52">
                 <div className="flex min-w-0 flex-col gap-0.5">
                     <span className="text-[9px] font-semibold uppercase tracking-wide text-(--mid-main-secondary)">Class code</span>

@@ -1,14 +1,5 @@
 .statistics-container {
     --statistics-foreground: #edf2f4;
-    --statistics-difficulty-beginner: #38bdf8;
-    --statistics-difficulty-easy: #4ade80;
-    --statistics-difficulty-standard: #a3e635;
-    --statistics-difficulty-intermediate: #c084fc;
-    --statistics-difficulty-medium: #facc15;
-    --statistics-difficulty-challenging: #fb923c;
-    --statistics-difficulty-hard: #fb7185;
-    --statistics-difficulty-advanced: #818cf8;
-    --statistics-difficulty-expert: #e879f9;
     --chart-grid-color: rgba(237, 242, 244, 0.14);
     --chart-axis-color: rgba(237, 242, 244, 0.35);
     --chart-hover-color: rgba(237, 242, 244, 0.08);
@@ -352,22 +343,6 @@ progress.progress-bar::-moz-progress-bar {
     flex: 0 0 auto;
     color: var(--statistics-foreground);
     font-size: 0.95rem;
-}
-
-.topic-performance-track {
-    width: 100%;
-    height: 8px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.12);
-}
-
-.topic-performance-track span {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, var(--dark-accent-color), var(--medium), var(--easy));
-    transition: width 0.35s ease;
 }
 
 .difficulty-time-summary {
