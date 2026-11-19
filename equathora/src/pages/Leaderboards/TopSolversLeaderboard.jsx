@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { getTopSolvers, getCurrentUserRank, getRecentTopSolvers } from '../../lib/leaderboardService';
 import { supabase } from '../../lib/supabaseClient';
 import GuestAvatar from '../../assets/images/guestAvatar.png';
-import { FaBullseye, FaChartLine, FaCrown, FaFire, FaHashtag, FaMedal, FaSearch, FaSortAmountDown } from 'react-icons/fa';
+import { FaBullseye, FaChartLine, FaCrown, FaFire, FaHashtag, FaMedal, FaSearch } from 'react-icons/fa';
 import {
     getRankBadgeClass,
     getRankToneClass,
@@ -13,7 +13,6 @@ import {
     leaderboardFilterClass,
     leaderboardFilterIconClass,
     leaderboardFilterInputClass,
-    leaderboardFilterSelectClass,
     leaderboardListClass,
     leaderboardPanelClass,
     leaderboardPlayerInfoClass,
@@ -28,6 +27,7 @@ import {
     leaderboardXpLabelClass,
     leaderboardXpValueClass
 } from './leaderboardStyles';
+import FilterDropdown from '../../components/ui/FilterDropdown';
 
 const TopSolversLeaderboard = () => {
     const [players, setPlayers] = useState([]);
@@ -238,48 +238,61 @@ const TopSolversLeaderboard = () => {
                         />
                     </label>
 
-                    <label className={leaderboardFilterClass}>
-                        <FaSortAmountDown className={leaderboardFilterIconClass} />
-                        <select value={metric} onChange={(e) => setMetric(e.target.value)} className={leaderboardFilterSelectClass}>
-                            <option value="solved">Rank by solved</option>
-                            <option value="xp">Rank by XP</option>
-                            <option value="accuracy">Rank by accuracy</option>
-                            <option value="streak">Rank by streak</option>
-                        </select>
-                    </label>
+                    <FilterDropdown
+                        className="min-w-[160px] flex-1 max-[420px]:min-w-0 max-[420px]:basis-full"
+                        label="Rank by"
+                        value={metric}
+                        options={[
+                            { value: 'solved', label: 'Problems solved' },
+                            { value: 'xp', label: 'XP' },
+                            { value: 'accuracy', label: 'Accuracy' },
+                            { value: 'streak', label: 'Streak' }
+                        ]}
+                        onChange={setMetric}
+                        placeholder="Rank by"
+                    />
 
-                    <label className={leaderboardFilterClass}>
-                        <FaChartLine className={leaderboardFilterIconClass} />
-                        <select value={solvedFilter} onChange={(e) => setSolvedFilter(e.target.value)} className={leaderboardFilterSelectClass}>
-                            <option value="all">Solved: Any</option>
-                            <option value="10">Solved: 10+</option>
-                            <option value="25">Solved: 25+</option>
-                            <option value="50">Solved: 50+</option>
-                            <option value="100">Solved: 100+</option>
-                        </select>
-                    </label>
+                    <FilterDropdown
+                        className="min-w-[160px] flex-1 max-[420px]:min-w-0 max-[420px]:basis-full"
+                        label="Solved"
+                        value={solvedFilter === 'all' ? '' : solvedFilter}
+                        options={[
+                            { value: '10', label: '10+' },
+                            { value: '25', label: '25+' },
+                            { value: '50', label: '50+' },
+                            { value: '100', label: '100+' }
+                        ]}
+                        onChange={(value) => setSolvedFilter(value || 'all')}
+                        placeholder="Any"
+                    />
 
-                    <label className={leaderboardFilterClass}>
-                        <FaBullseye className={leaderboardFilterIconClass} />
-                        <select value={accuracyFilter} onChange={(e) => setAccuracyFilter(e.target.value)} className={leaderboardFilterSelectClass}>
-                            <option value="all">Accuracy: Any</option>
-                            <option value="50">Accuracy: 50%+</option>
-                            <option value="70">Accuracy: 70%+</option>
-                            <option value="85">Accuracy: 85%+</option>
-                            <option value="95">Accuracy: 95%+</option>
-                        </select>
-                    </label>
+                    <FilterDropdown
+                        className="min-w-[160px] flex-1 max-[420px]:min-w-0 max-[420px]:basis-full"
+                        label="Accuracy"
+                        value={accuracyFilter === 'all' ? '' : accuracyFilter}
+                        options={[
+                            { value: '50', label: '50%+' },
+                            { value: '70', label: '70%+' },
+                            { value: '85', label: '85%+' },
+                            { value: '95', label: '95%+' }
+                        ]}
+                        onChange={(value) => setAccuracyFilter(value || 'all')}
+                        placeholder="Any"
+                    />
 
-                    <label className={leaderboardFilterClass}>
-                        <FaFire className={leaderboardFilterIconClass} />
-                        <select value={streakFilter} onChange={(e) => setStreakFilter(e.target.value)} className={leaderboardFilterSelectClass}>
-                            <option value="all">Streak: Any</option>
-                            <option value="3">Streak: 3+ days</option>
-                            <option value="7">Streak: 7+ days</option>
-                            <option value="14">Streak: 14+ days</option>
-                            <option value="30">Streak: 30+ days</option>
-                        </select>
-                    </label>
+                    <FilterDropdown
+                        className="min-w-[160px] flex-1 max-[420px]:min-w-0 max-[420px]:basis-full"
+                        label="Streak"
+                        value={streakFilter === 'all' ? '' : streakFilter}
+                        options={[
+                            { value: '3', label: '3+ days' },
+                            { value: '7', label: '7+ days' },
+                            { value: '14', label: '14+ days' },
+                            { value: '30', label: '30+ days' }
+                        ]}
+                        onChange={(value) => setStreakFilter(value || 'all')}
+                        placeholder="Any"
+                    />
                 </div>
             </div>
 

@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabaseClient';
 import GuestAvatar from '../../assets/images/guestAvatar.png';
 import { FaCrown, FaHashtag, FaMedal, FaSearch } from 'react-icons/fa';
 import LeaderboardSkeleton from './LeaderboardSkeleton';
+import FilterDropdown from '../../components/ui/FilterDropdown';
 import {
     getRankBadgeClass,
     getRankToneClass,
@@ -15,7 +16,6 @@ import {
     leaderboardFilterClass,
     leaderboardFilterIconClass,
     leaderboardFilterInputClass,
-    leaderboardFilterSelectClass,
     leaderboardPanelClass,
     leaderboardPlayerNameClass,
     leaderboardSubtitleClass,
@@ -251,15 +251,19 @@ const GlobalLeaderboard = () => {
                             />
                         </label>
 
-                        <label className={`${leaderboardFilterClass} max-[420px]:min-h-[38px]`}>
-                            <span className="shrink-0 text-[0.82rem] opacity-70">Sort by</span>
-                            <select value={metric} onChange={(e) => setMetric(e.target.value)} className={leaderboardFilterSelectClass} aria-label="Sort by">
-                                <option value="xp">Total XP</option>
-                                <option value="solved">Problems solved</option>
-                                <option value="accuracy">Accuracy</option>
-                                <option value="streak">Streak</option>
-                            </select>
-                        </label>
+                        <FilterDropdown
+                            className="min-w-[155px] max-[680px]:min-w-0 max-[680px]:flex-1 max-[420px]:basis-full"
+                            label="Sort by"
+                            value={metric}
+                            options={[
+                                { value: 'xp', label: 'Total XP' },
+                                { value: 'solved', label: 'Problems solved' },
+                                { value: 'accuracy', label: 'Accuracy' },
+                                { value: 'streak', label: 'Streak' }
+                            ]}
+                            onChange={setMetric}
+                            placeholder="Sort by"
+                        />
                     </div>
                 </div>
             </div>

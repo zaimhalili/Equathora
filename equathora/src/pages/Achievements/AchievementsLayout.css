@@ -13,7 +13,7 @@
 	z-index: 0;
 	align-items: center;
 	justify-content: flex-end;
-	padding-top: 15vh;
+	padding: clamp(5rem, 12vh, 8rem) 1rem 2rem;
 	text-align: center;
 	box-sizing: border-box;
 }
@@ -53,11 +53,12 @@
 
 .achievements-image-body h3 {
 	color: white;
-	font-size: clamp(1.1rem, 3vw, 2rem);
+	font-size: var(--section-copy-size);
 	font-weight: 400;
-	padding: 0.6rem;
+	line-height: 1.5;
+	padding: 0;
 	cursor: default;
-	padding-bottom: 40vh;
+	margin-bottom: clamp(2rem, 8vh, 6rem);
 }
 
 .scroll-indicator {
@@ -119,13 +120,11 @@
 
 .achievements-filter {
 	width: 100%;
-	padding: 1rem;
-	min-height: 100px;
+	padding: var(--section-gap);
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: 20px;
-	padding-bottom: 30px;
+	gap: var(--section-gap);
 	flex-wrap: wrap;
 }
 
@@ -139,24 +138,27 @@
 }
 
 .achievements-link img {
-	height: 100%;
-	width: auto;
-	padding: 10px;
+	width: 40px;
+	height: 40px;
+	flex: 0 0 auto;
+	object-fit: contain;
+	padding: 8px;
 	filter: saturate(0);
 }
 
 .achievements-link {
 	display: flex;
+	flex: 0 1 auto;
 	align-items: center;
 	justify-content: center;
 	text-align: center;
 	color: white;
-	height: 50px;
+	min-height: 48px;
 	width: auto;
-	font-size: 1.4rem;
+	font-size: 1rem;
 	font-weight: 400;
 
-	padding: 0px 20px;
+	padding: 0.25rem 1rem;
 	border-radius: 50px;
 	margin-top: 1rem;
 	margin: 0;
@@ -173,7 +175,7 @@
 .achievements-content {
 	width: 100%;
 	background-color: #202231;
-	padding: 3rem 20vw;
+	padding: var(--section-padding) clamp(1rem, 5vw, 5rem);
 	height: auto;
 	min-height: 20vh;
 	display: flex;
@@ -196,24 +198,16 @@
 
 @media (max-width: 768px) {
 	.achievements-content {
-		padding: 2rem 1.5rem;
+		padding: var(--section-padding) 1rem;
 	}
 
 	.a-list-component {
 		padding: 1vh 3vw;
 	}
 
-	.statistics-container {
-		padding: 2rem 1.5rem;
-	}
-
-	.stats-overview {
-		flex-direction: column;
-		align-items: center;
-	}
-
-	.activity-chart {
-		height: 120px;
+	.achievements-link {
+		font-size: 0.9rem;
+		padding: 0.25rem 0.75rem;
 	}
 
 	.scroll-indicator {

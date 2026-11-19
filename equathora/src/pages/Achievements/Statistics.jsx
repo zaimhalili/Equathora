@@ -127,14 +127,14 @@ const Statistics = () => {
               <CartesianGrid vertical={false} stroke="var(--chart-grid-color)" strokeDasharray="4 6" />
               <XAxis
                 dataKey="label"
-                tick={{ fill: 'var(--mid-main-secondary)', fontSize: 12, fontWeight: 500 }}
+                tick={{ fill: 'var(--mid-main-secondary)', fontSize: 10, fontWeight: 500 }}
                 axisLine={{ stroke: 'var(--chart-axis-color)' }}
                 tickLine={false}
                 interval="preserveStartEnd"
               />
               <YAxis
                 allowDecimals={false}
-                tick={{ fill: 'var(--mid-main-secondary)', fontSize: 12, fontWeight: 500 }}
+                tick={{ fill: 'var(--mid-main-secondary)', fontSize: 10, fontWeight: 500 }}
                 axisLine={false}
                 tickLine={false}
               />

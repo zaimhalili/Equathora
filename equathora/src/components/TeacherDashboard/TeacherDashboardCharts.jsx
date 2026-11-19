@@ -13,8 +13,9 @@ import {
     XAxis,
     YAxis
 } from 'recharts';
-import { FaChevronDown, FaTimes, FaCheck } from 'react-icons/fa';
+import { FaTimes, FaCheck } from 'react-icons/fa';
 import ChartTooltip from '../ui/ChartTooltip';
+import FilterDropdown from '../ui/FilterDropdown';
 
 const cardClass = 'flex min-w-0 flex-col gap-4 rounded-xl border border-(--french-gray)/50 bg-(--white) p-4 sm:p-5';
 const supportBands = [
@@ -35,8 +36,8 @@ function ChartHeading({ title, description, action }) {
     return (
         <header className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-1">
-                <h2 className="text-sm font-semibold text-(--secondary-color)">{title}</h2>
-                <p className="text-xs text-(--secondary-color)/75">{description}</p>
+                <h2 className="font-semibold leading-tight text-(--secondary-color)" style={{ fontSize: 'var(--section-title-size)' }}>{title}</h2>
+                <p className="text-sm text-(--secondary-color)/75">{description}</p>
             </div>
             {action}
         </header>
@@ -45,23 +46,6 @@ function ChartHeading({ title, description, action }) {
 
 function EmptyChart({ children }) {
     return <p className="flex min-h-40 items-center justify-center px-4 text-center text-xs text-(--mid-main-secondary)">{children}</p>;
-}
-
-function ChartSelect({ value, onChange, label, children }) {
-    return (
-        <label className="relative flex items-center">
-            <span className="sr-only">{label}</span>
-            <select
-                aria-label={label}
-                value={value}
-                onChange={onChange}
-                className="appearance-none rounded-xl border border-(--french-gray)/60 bg-(--white) py-2 pl-3 pr-8 text-xs font-medium text-(--secondary-color) shadow-sm transition hover:border-(--mid-main-secondary) focus-visible:outline-(--mid-main-secondary)"
-            >
-                {children}
-            </select>
-            <FaChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 text-[9px] text-(--mid-main-secondary)" />
-        </label>
-    );
 }
 
 export function PracticeActivityChart({ activity }) {
@@ -76,22 +60,29 @@ export function PracticeActivityChart({ activity }) {
                 title="Daily practice"
                 description="Questions answered by the class"
                 action={
-                    <ChartSelect label="Practice history range" value={selectedRange} onChange={(event) => setSelectedRange(event.target.value)}>
-                        <option value="7">Last 7 days</option>
-                        <option value="30">Last 30 days</option>
-                    </ChartSelect>
+                    <FilterDropdown
+                        className="w-36 shrink-0"
+                        label="Practice range"
+                        value={selectedRange}
+                        options={[
+                            { value: '7', label: 'Last 7 days' },
+                            { value: '30', label: 'Last 30 days' }
+                        ]}
+                        onChange={setSelectedRange}
+                        placeholder="Last 7 days"
+                    />
                 }
             />
             {data.length ? (
                 <>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-4 text-(--secondary-color)">
-                            <div className="flex gap-1.5 text-(--secondary-color) text-2xl items-center font-medium">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-(--secondary-color)">
+                            <div className="flex items-center gap-1.5 text-sm font-medium text-(--secondary-color)">
                                 <FaCheck className='text-sm text-white bg-(--easy) rounded-full p-1' />
                                 Correct
                                 <span className='text-xs text-(--secondary-color)/70 font-medium'>{correct.toLocaleString()}</span>
                             </div>
-                            <div className="flex gap-1.5 text-(--secondary-color) text-2xl items-center font-medium">
+                            <div className="flex items-center gap-1.5 text-sm font-medium text-(--secondary-color)">
                                 <FaTimes className='text-sm text-white bg-(--accent-color) rounded-full p-1' />
                                 Incorrect
                                 <span className='text-xs text-(--secondary-color)/70 font-medium'>{incorrect.toLocaleString()}</span>
@@ -165,7 +156,7 @@ export function StudentSupportChart({ students }) {
         <section className={cardClass}>
             <ChartHeading title="Class support snapshot" description="Students grouped by current practice accuracy" />
             {total ? (
-                <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                <div className="grid grid-cols-1 items-center gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                     <div className="relative h-48 min-w-0" role="img" aria-label="Donut chart grouping students by accuracy: on track 80 percent or above, developing 65 to 79 percent, needs support below 65 percent">
                         <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                             <PieChart>
@@ -210,7 +201,7 @@ export function AssignmentProgressChart({ assignments }) {
         <section className={cardClass}>
             <ChartHeading title="Assignment completion" description="Submissions received across assigned exercises" />
             {total ? (
-                <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                <div className="grid grid-cols-1 items-center gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                     <div className="relative h-48 min-w-0" role="img" aria-label={`Donut chart of assignment submissions: ${complete} submitted and ${remaining} awaiting submission`}>
                         <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                             <PieChart>
@@ -261,7 +252,7 @@ export function MistakeTopicChart({ mistakes }) {
         <section className={cardClass}>
             <ChartHeading title="Repeated attempts by topic" description="Where students are making the most retries" />
             {data.length ? (
-                <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                <div className="grid grid-cols-1 items-center gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                     <div className="relative h-48 min-w-0" role="img" aria-label="Donut chart of repeated incorrect attempts grouped by topic">
                         <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                             <PieChart>

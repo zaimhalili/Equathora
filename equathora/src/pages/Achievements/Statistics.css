@@ -8,7 +8,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: clamp(1.5rem, 4vw, 3rem);
+    padding: var(--section-padding);
     border-radius: 12px;
     box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.3);
     color: white;
@@ -21,24 +21,26 @@
 
 
 .stats-header {
+    width: 100%;
     text-align: center;
-    margin-bottom: clamp(1rem, 3vw, 2rem);
+    margin-bottom: var(--section-gap);
 }
 
 .stats-header h2 {
-    font-size: clamp(1.5rem, 5vw, 3.2rem);
-    padding: 0 0 clamp(0.5rem, 2vw, 1rem) 0;
+    font-size: var(--page-title-size);
+    padding: 0 0 0.5rem;
     line-height: 1.2;
 }
 
 .stats-header p {
-    font-size: 1.1rem;
+    font-size: var(--section-copy-size);
+    line-height: 1.5;
     opacity: 0.9;
 }
 
 .stats-overview {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
     gap: clamp(1rem, 3vw, 2rem);
     width: 100%;
     padding: clamp(0.5rem, 2vw, 1rem);
@@ -77,33 +79,35 @@
 }
 
 .stat-label {
-    font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+    font-size: 1rem;
     font-weight: 500;
     color: var(--mid-main-secondary);
     margin-top: 0.5rem;
 }
 
 .stat-sublabel {
-    font-size: clamp(0.75rem, 2vw, 0.9rem);
+    font-size: 0.875rem;
     opacity: 0.8;
     margin-top: 0.25rem;
+    line-height: 1.4;
 }
 
 .difficulty-section {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: clamp(1rem, 4vw, 2rem);
+    gap: var(--section-gap);
     border-radius: 12px;
-    padding: clamp(1rem, 2vw, 2rem);
+    padding: var(--section-padding);
 
     box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.4);
     background-color: rgba(0, 0, 0, 0.1);
 }
 
 .difficulty-section h3 {
-    font-size: clamp(1rem, 3vw, 1.8rem);
-    font-weight: 500;
+    font-size: var(--section-title-size);
+    font-weight: 600;
+    line-height: 1.25;
     width: 100%;
 }
 
@@ -162,15 +166,25 @@
 }
 
 .activity-section {
-    padding: clamp(1rem, 2vw, 2rem);
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-gap);
+    padding: var(--section-padding);
     border-radius: 12px;
     overflow: hidden;
 }
 
 .activity-section h3 {
-    font-size: clamp(1rem, 3vw, 1.8rem);
-    font-weight: 500;
-    margin-bottom: clamp(0.75rem, 2vw, 1rem);
+    margin: 0;
+}
+
+.activity-section h3,
+.difficulty-section h3,
+.topics-section h3,
+.insight-card-heading h4 {
+    font-size: var(--section-title-size);
+    font-weight: 600;
+    line-height: 1.25;
 }
 
 .progress-item {
@@ -181,7 +195,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+    font-size: 0.95rem;
     font-weight: 500;
     margin-bottom: 0.8rem;
     color: white;
@@ -191,9 +205,9 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 1.25rem;
+    gap: var(--section-gap);
     background-color: rgba(0, 0, 0, 0.1);
-    padding: clamp(1rem, 2vw, 1.5rem);
+    padding: var(--section-padding);
     border-radius: 12px;
 }
 
@@ -226,7 +240,8 @@ progress.progress-bar::-moz-progress-bar {
 
 .activity-chart-container {
     width: 100%;
-    height: 300px;
+    min-width: 0;
+    height: clamp(220px, 34vw, 300px);
     position: relative;
 }
 
@@ -266,44 +281,43 @@ progress.progress-bar::-moz-progress-bar {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0;
 }
 
 .learning-insights-header p,
 .insight-card-heading p {
     color: var(--mid-main-secondary);
-    font-size: 0.9rem;
-    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    margin-top: 0.35rem;
 }
 
 .learning-insights-grid {
     display: flex;
     align-items: stretch;
-    gap: clamp(1rem, 2vw, 1.5rem);
+    gap: var(--section-gap);
     width: 100%;
     border-top: 1px solid rgba(255, 255, 255, 0.15);
     margin-top: 1rem;
-    padding-top: clamp(1rem, 2vw, 1.5rem);
+    padding-top: var(--section-gap);
 }
 
 .insight-card {
     flex: 1 1 0;
     min-width: 0;
     width: 100%;
-    padding: clamp(1rem, 2vw, 1.25rem);
+    padding: var(--section-padding);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 14px;
     background: rgba(0, 0, 0, 0.12);
 }
 
 .insight-card-heading {
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
 }
 
 .insight-card-heading h4 {
     color: var(--statistics-foreground);
-    font-size: 1rem;
-    font-weight: 600;
 }
 
 .topic-performance-list {
@@ -330,7 +344,7 @@ progress.progress-bar::-moz-progress-bar {
 .topic-performance-heading h5 {
     overflow: hidden;
     color: var(--statistics-foreground);
-    font-size: 0.95rem;
+    font-size: 0.875rem;
     font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -480,16 +494,15 @@ progress.progress-bar::-moz-progress-bar {
 
 .topics-section {
     background-color: rgba(0, 0, 0, 0.1);
-    padding: clamp(1rem, 2vw, 1.5rem);
+    padding: var(--section-padding);
     border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-gap);
 }
 
 .topics-section h3 {
     text-align: center;
-    font-weight: 500;
-
-    margin: 0 0 clamp(1rem, 2vw, 1.5rem) 0;
-    font-size: clamp(1rem, 3vw, 1.8rem);
 }
 
 .topics-list {
@@ -514,14 +527,11 @@ progress.progress-bar::-moz-progress-bar {
 
 @media (max-width: 640px) {
     .activity-chart-container {
-        height: 250px;
+        height: 220px;
     }
+}
 
-    .stats-overview {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 0.75rem;
-    }
-
+@media (max-width: 900px) {
     .learning-insights-grid {
         flex-direction: column;
     }
@@ -543,7 +553,7 @@ progress.progress-bar::-moz-progress-bar {
 
 @media (max-width: 480px) {
     .statistics-container {
-        padding: 1rem;
+        padding: var(--section-padding);
         box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.4);
     }
 

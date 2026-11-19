@@ -16,12 +16,12 @@ const LeaderboardsLayout = () => {
                     className="flex flex-wrap items-center justify-center gap-2 border-b border-white bg-(--main-color) px-2 py-4 sm:px-4 sm:py-6"
                 >
                     <NavLink to="global" className={({ isActive }) =>
-                        `rounded-xl border px-4 py-2.5 text-center text-sm font-semibold transition duration-150 ease-in-out active:scale-95 ${isActive ? ' -translate-y-0.5 border-(--accent-color) bg-[linear-gradient(360deg,var(--accent-color),var(--dark-accent-color))] text-white shadow-[0_4px_12px_rgba(0,0,0,0.2)]' : 'border-black/10 text-(--secondary-color) hover:border-white/20 hover:bg-black/10'}`
+                        `rounded-xl border px-4 py-2.5 text-center text-sm font-medium transition duration-150 ease-in-out active:scale-95 ${isActive ? ' -translate-y-0.5 border-(--accent-color) bg-[linear-gradient(360deg,var(--accent-color),var(--dark-accent-color))] text-white! shadow-[0_4px_12px_rgba(0,0,0,0.2)]' : 'border-black/10 text-(--secondary-color) hover:border-white/20 hover:bg-black/10'}`
                     }>
                         Global Leaderboard
                     </NavLink>
                     <NavLink to="friends" className={({ isActive }) =>
-                        `rounded-xl border px-4 py-2.5 text-center text-sm font-semibold transition duration-150 ease-in-out active:scale-95 ${isActive ? ' -translate-y-0.5 border-(--accent-color) bg-[linear-gradient(360deg,var(--accent-color),var(--dark-accent-color))] text-white shadow-[0_4px_12px_rgba(0,0,0,0.2)]' : 'border-black/10 text-(--secondary-color) hover:border-white/20 hover:bg-black/10'}`
+                        `rounded-xl border px-4 py-2.5 text-center text-sm font-medium transition duration-150 ease-in-out active:scale-95 ${isActive ? ' -translate-y-0.5 border-(--accent-color) bg-[linear-gradient(360deg,var(--accent-color),var(--dark-accent-color))] text-white! shadow-[0_4px_12px_rgba(0,0,0,0.2)]' : 'border-black/10 text-(--secondary-color) hover:border-white/20 hover:bg-black/10'}`
                     }>
                         Friends Leaderboard
                     </NavLink>

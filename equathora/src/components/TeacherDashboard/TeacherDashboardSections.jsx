@@ -4,10 +4,8 @@ import {
     FaChartLine,
     FaCheck,
     FaCheckCircle,
-    FaChevronDown,
     FaClipboardList,
     FaExclamationCircle,
-    FaFilter,
     FaPlus,
     FaSearch,
     FaTrash,
@@ -26,6 +24,7 @@ import {
 import AccuracyByTopic from './AccuracyByTopic';
 import TeacherDashboardStats from './TeacherDashboardStats';
 import { getCurrentAccuracy } from './teacherDashboardMetrics';
+import FilterDropdown from '../ui/FilterDropdown';
 
 const icons = {
     chart: FaChartLine,
@@ -36,20 +35,20 @@ const icons = {
 
 const cardClass = 'flex min-w-0 flex-col gap-4 rounded-xl border border-(--french-gray)/50 bg-(--white) p-4 sm:p-5';
 const headingClass = 'flex flex-wrap items-start justify-between gap-3';
-const mutedClass = 'text-xs text-(--mid-main-secondary)';
+const mutedClass = 'text-sm text-(--mid-main-secondary)';
 
 export function TeacherNavigation({ sections, activeSection, onSectionChange, activeMistakes, classes, activeClassId, onClassChange, onCreateClass }) {
     return (
         <nav aria-label="Teacher dashboard sections" className="w-full shrink-0 lg:sticky lg:top-24 lg:w-44">
             <h1 className="px-1 pb-4 text-3xl text-(--secondary-color)">Teaching</h1>
-            <div className="flex gap-1 overflow-x-auto pt-3 lg:flex-col lg:overflow-visible">
+            <div className="flex max-w-full gap-1 overflow-x-auto pt-3 lg:flex-col lg:overflow-visible">
                 {sections.map((section) => (
                     <button
                         type="button"
                         key={section.id}
                         aria-current={activeSection === section.id ? 'page' : undefined}
                         onClick={() => onSectionChange(section.id)}
-                        className={`flex w-full shrink-0 items-center gap-3 rounded-xl px-2 py-1.5 text-left text-sm font-medium transition-colors ${
+                        className={`flex w-max min-w-max shrink-0 items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors lg:w-full lg:min-w-0 lg:px-2 lg:py-1.5 ${
                             activeSection === section.id
                                 ? 'bg-(--main-color) text-(--secondary-color)'
                                 : 'text-(--secondary-color)/70 hover:bg-(--main-color) hover:text-(--secondary-color)'
@@ -64,14 +63,14 @@ export function TeacherNavigation({ sections, activeSection, onSectionChange, ac
                 ))}
             </div>
             <div className="hidden flex-col gap-3 pt-6 lg:flex">
-                <span className="px-1 text-sm font-medium text-(--secondary-color)">Your class</span>
-                <label className="relative flex items-center">
-                    <span className="sr-only">Select a class</span>
-                    <select className="w-full appearance-none rounded-xl border border-(--french-gray)/60 bg-(--white) py-2 pl-3 pr-8 text-xs text-(--secondary-color) focus-visible:outline-(--mid-main-secondary)" value={activeClassId} onChange={(event) => onClassChange(event.target.value)}>
-                        {classes.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.period}</option>)}
-                    </select>
-                    <FaChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 text-[10px] text-(--mid-main-secondary)" />
-                </label>
+                <FilterDropdown
+                    className="w-full"
+                    label="Your class"
+                    value={activeClassId}
+                    options={classes.map((item) => ({ value: item.id, label: `${item.name} · ${item.period}` }))}
+                    onChange={onClassChange}
+                    placeholder="Select a class"
+                />
             </div>
             <SecondaryButton text={<><FaPlus aria-hidden="true" /> Create a class</>} onClick={onCreateClass} className="mt-3 w-full justify-start rounded-xl px-3 py-2 text-xs" />
         </nav>
@@ -92,13 +91,14 @@ export function ClassHeading({ activeClass, studentCount, classes, onClassChange
                     <span className="text-xs text-(--mid-main-secondary)">{studentCount} {studentCount === 1 ? 'student' : 'students'}</span>
                 </div>
             </div>
-            <label className="relative flex shrink-0 items-center lg:hidden">
-                <span className="sr-only">Select a class</span>
-                <select className="max-w-36 appearance-none rounded-xl border border-(--french-gray)/60 bg-(--white) py-2 pl-2 pr-6 text-[10px] text-(--secondary-color) focus-visible:outline-(--mid-main-secondary)" value={activeClass.id} onChange={(event) => onClassChange(event.target.value)}>
-                    {classes.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                </select>
-                <FaChevronDown aria-hidden="true" className="pointer-events-none absolute right-2 text-[9px] text-(--mid-main-secondary)" />
-            </label>
+            <FilterDropdown
+                className="w-36 shrink-0 lg:hidden"
+                label="Class"
+                value={activeClass.id}
+                options={classes.map((item) => ({ value: item.id, label: item.name }))}
+                onChange={onClassChange}
+                placeholder="Select a class"
+            />
             <button
                 type="button"
                 onClick={onDeleteClass}
@@ -185,7 +185,7 @@ function PanelHeading({ title, description, action }) {
     return (
         <div className={headingClass}>
             <div className="flex min-w-0 flex-col gap-1">
-                <h2 className="text-sm font-medium text-(--secondary-color)">{title}</h2>
+                <h2 className="font-semibold leading-tight text-(--secondary-color)" style={{ fontSize: 'var(--section-title-size)' }}>{title}</h2>
                 <p className={mutedClass}>{description}</p>
             </div>
             {action}
@@ -358,13 +358,18 @@ export function MistakesView({ mistakes, filter, onFilterChange, onResolve }) {
                 title="Mistakes log"
                 description="Repeated errors can point to a useful teaching moment."
                 action={
-                    <label className="relative flex h-9 items-center gap-2 rounded-xl border border-(--french-gray)/60 bg-(--white) px-3 text-xs text-(--secondary-color)/70 shadow-sm">
-                        <FaFilter aria-hidden="true" />
-                        <select value={filter} onChange={(event) => onFilterChange(event.target.value)} aria-label="Filter mistakes" className="appearance-none bg-transparent pr-4 text-xs text-(--secondary-color) outline-none focus-visible:outline-(--mid-main-secondary)">
-                            <option>All</option><option>Needs review</option><option>Resolved</option>
-                        </select>
-                        <FaChevronDown aria-hidden="true" className="text-[9px]" />
-                    </label>
+                    <FilterDropdown
+                        className="w-40 shrink-0"
+                        label="Filter mistakes"
+                        value={filter}
+                        options={[
+                            { value: 'All', label: 'All' },
+                            { value: 'Needs review', label: 'Needs review' },
+                            { value: 'Resolved', label: 'Resolved' }
+                        ]}
+                        onChange={onFilterChange}
+                        placeholder="All"
+                    />
                 }
             />
             <MistakeTopicChart mistakes={mistakes} />

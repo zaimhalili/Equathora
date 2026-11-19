@@ -1,12 +1,12 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import Navbar from '../components/Navbar.jsx';
 import { useSearchParams } from 'react-router-dom';
 import Footer from '../components/Footer.jsx';
 import './Learn.css';
 import Idea from '../assets/images/Mathematics-bro.svg';
-import { FaSearch, FaTimes, FaChevronDown, FaFilter } from 'react-icons/fa';
+import { FaSearch, FaTimes, FaFilter } from 'react-icons/fa';
+import FilterDropdown from '../components/ui/FilterDropdown';
 import ProblemCard from '../components/ProblemCard.jsx';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { getProblems } from '../lib/problemService';
@@ -14,140 +14,6 @@ import { StatusOptions, SortOptions } from '../enum/DropdownEnums';
 import { formatTopicLabel } from '../lib/utils';
 import { useAuth } from '@/hooks/useAuth.jsx';
 import NavigationBar from '@/components/Landing/NavigationBar.jsx';
-
-const FilterDropdown = ({ label, value, options, onChange, placeholder = "All", multiSelect = false }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0, width: 0 });
-  const triggerRef = useRef(null);
-
-  const selectedValues = value ? value.split(',') : [];
-
-  let displayText;
-  if (selectedValues.length === 0) {
-    displayText = placeholder;
-  } else if (selectedValues.length === 1) {
-    const opt = options.find(o => o.value === selectedValues[0]);
-    displayText = opt ? opt.label : placeholder;
-  } else {
-    displayText = `${selectedValues.length} selected`;
-  }
-
-  const updatePosition = () => {
-    if (triggerRef.current) {
-      const rect = triggerRef.current.getBoundingClientRect();
-      setMenuPosition({
-        top: rect.bottom + window.scrollY + 4,
-        left: rect.left + window.scrollX,
-        width: rect.width
-      });
-    }
-  };
-
-  const handleOpen = () => {
-    if (isOpen) {
-      setIsOpen(false);
-    } else {
-      setIsOpen(true);
-      updatePosition();
-    }
-  };
-
-  useEffect(() => {
-    if (isOpen) {
-      updatePosition();
-      window.addEventListener('scroll', updatePosition);
-      window.addEventListener('resize', updatePosition);
-      return () => {
-        window.removeEventListener('scroll', updatePosition);
-        window.removeEventListener('resize', updatePosition);
-      };
-    }
-  }, [isOpen]);
-
-  const handleOptionClick = (e, optionValue) => {
-    e.preventDefault();
-    if (multiSelect) {
-      let newValues;
-      if (selectedValues.includes(optionValue)) {
-        newValues = selectedValues.filter(v => v !== optionValue);
-      } else {
-        newValues = [...selectedValues, optionValue];
-      }
-      onChange(newValues.join(','));
-    } else {
-      onChange(optionValue);
-      setIsOpen(false);
-    }
-  };
-
-  return (
-    <div className="filter-dropdown">
-      <label className="filter-dropdown-label">{label}</label>
-      <button
-        ref={triggerRef}
-        type="button"
-        className={`filter-dropdown-trigger hover:brightness-90 ${isOpen ? 'open brightness-90 hover:!brightness-85' : ''} ${value ? 'has-value' : ''}`}
-        onClick={handleOpen}
-        onBlur={() => setTimeout(() => setIsOpen(false), 200)}
-      >
-        <span className="filter-dropdown-text">{displayText}</span>
-        <FaChevronDown className={`filter-dropdown-icon ${isOpen ? 'rotated' : ''}`} />
-      </button>
-      {isOpen && createPortal(
-        <div
-          className="filter-dropdown-menu filter-dropdown-portal"
-          style={{
-            position: 'absolute',
-            top: `${menuPosition.top}px`,
-            left: `${menuPosition.left}px`,
-            width: `${menuPosition.width}px`
-          }}
-        >
-          <button
-            type="button"
-            className={`filter-dropdown-option ${!value ? 'selected' : ''}`}
-            onMouseDown={(e) => {
-              e.preventDefault();
-              onChange('');
-              if (!multiSelect) setIsOpen(false);
-            }}
-          >
-            <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              {multiSelect && <span style={{ width: '12px', display: 'inline-block' }}></span>}
-              {placeholder}
-            </span>
-          </button>
-          {options.map(option => {
-            const isSelected = selectedValues.includes(option.value);
-            return (
-              <button
-                key={option.value}
-                type="button"
-                className={`filter-dropdown-option ${isSelected ? 'selected' : ''}`}
-                onMouseDown={(e) => handleOptionClick(e, option.value)}
-              >
-                <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  {multiSelect && (
-                    <span style={{ width: '12px', display: 'inline-block', fontWeight: 'bold' }}>
-                      {isSelected ? '✓' : ''}
-                    </span>
-                  )}
-                  {option.label}
-                </span>
-                {option.count !== undefined && (
-                  <span className="option-count" style={isSelected ? { color: 'rgba(255,255,255,0.8)' } : {}}>
-                    ({option.count})
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>,
-        document.body
-      )}
-    </div>
-  );
-};
 
 const Learn = () => {
   const { user } = useAuth();

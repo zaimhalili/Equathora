@@ -333,7 +333,7 @@ function TeacherDashboard() {
         <div className="flex min-h-screen flex-col bg-(--white) text-(--secondary-color)">
             <Navbar />
             <main aria-busy={isLoading} className="flex flex-1 justify-center bg-(--white)">
-                <div className="flex w-full max-w-[1500px] flex-col gap-6 px-[4vw] pb-12 pt-6 xl:px-[6vw] lg:flex-row lg:gap-8">
+                <div className="flex w-full max-w-[1500px] flex-col gap-6 px-4 pb-12 pt-6 sm:px-8 lg:flex-row lg:gap-8 lg:px-16 xl:px-24">
                     <TeacherNavigation
                         sections={dashboardSections}
                         activeSection={activeSection}
