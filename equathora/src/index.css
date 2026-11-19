@@ -24,9 +24,17 @@
         --standard: #65a30d;
         --intermediate: #efb801;
         --medium: #ffb703;
-        --challenging: #ee6055;
+        --challenging: #d70427;
         --hard: #494cfc;
         --advanced: #7c3aed;
+
+        /* Color-vision-friendly chart categories */
+        --chart-category-blue: #0072b2;
+        --chart-category-orange: #e69f00;
+        --chart-category-green: #009e73;
+        --chart-category-vermilion: #d55e00;
+        --chart-category-purple: #cc79a7;
+        --chart-category-cyan: #007f7b;
 
         /* Achievement colors */
         --common-start: #4a2b12;

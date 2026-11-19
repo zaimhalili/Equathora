@@ -22,13 +22,21 @@ const supportBands = [
     { name: 'Developing', minimum: 65, color: 'var(--medium)' },
     { name: 'Needs support', minimum: 0, color: 'var(--accent-color)' }
 ];
+const mistakeTopicColors = [
+    'var(--chart-category-blue)',
+    'var(--chart-category-orange)',
+    'var(--chart-category-green)',
+    'var(--chart-category-vermilion)',
+    'var(--chart-category-purple)',
+    'var(--chart-category-cyan)'
+];
 
 function ChartHeading({ title, description, action }) {
     return (
         <header className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-1">
                 <h2 className="text-sm font-semibold text-(--secondary-color)">{title}</h2>
-                <p className="text-xs text-(--mid-main-secondary)">{description}</p>
+                <p className="text-xs text-(--secondary-color)/75">{description}</p>
             </div>
             {action}
         </header>
@@ -84,7 +92,7 @@ export function PracticeActivityChart({ activity }) {
                                 <span className='text-xs text-(--secondary-color)/70 font-medium'>{correct.toLocaleString()}</span>
                             </div>
                             <div className="flex gap-1.5 text-(--secondary-color) text-2xl items-center font-medium">
-                                <FaTimes className='text-sm text-white bg-(--incorrect-answer-color) rounded-full p-1' />
+                                <FaTimes className='text-sm text-white bg-(--accent-color) rounded-full p-1' />
                                 Incorrect
                                 <span className='text-xs text-(--secondary-color)/70 font-medium'>{incorrect.toLocaleString()}</span>
                             </div>
@@ -103,7 +111,7 @@ export function PracticeActivityChart({ activity }) {
                                     cursor={{ fill: 'var(--main-color)' }}
                                     content={<ChartTooltip formatValue={(value) => `${Number(value).toLocaleString()} answers`} />}
                                 />
-                                <Bar dataKey="incorrect" name="Incorrect" stackId="answers" fill="var(--incorrect-answer-color)" radius={0} />
+                                <Bar dataKey="incorrect" name="Incorrect" stackId="answers" fill="var(--accent-color)" radius={0} />
                                 <Bar dataKey="correct" name="Correct" stackId="answers" fill="var(--easy)" radius={[4, 4, 0, 0]} />
                             </BarChart>
                         </ResponsiveContainer>
@@ -243,10 +251,10 @@ export function MistakeTopicChart({ mistakes }) {
         result.set(topic, (result.get(topic) ?? 0) + (Number(mistake.attempts) || 1));
         return result;
     }, new Map());
-    const data = [...totals].map(([name, value], index) => ({
+    const data = [...totals].sort(([a], [b]) => a.localeCompare(b)).map(([name, value], index) => ({
         name,
         value,
-        color: ['var(--accent-color)', 'var(--incorrect-answer-color)', 'var(--dark-accent-color)'][index % 3]
+        color: mistakeTopicColors[index % mistakeTopicColors.length]
     }));
 
     return (
@@ -257,7 +265,7 @@ export function MistakeTopicChart({ mistakes }) {
                     <div className="relative h-48 min-w-0" role="img" aria-label="Donut chart of repeated incorrect attempts grouped by topic">
                         <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                             <PieChart>
-                                <Pie data={data} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="88%" paddingAngle={3} cornerRadius={8}>
+                                <Pie data={data} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="88%" paddingAngle={3} cornerRadius={8} stroke="var(--white)" strokeWidth={2}>
                                     {data.map((item) => <Cell key={item.name} fill={item.color} />)}
                                 </Pie>
                                 <Tooltip content={<ChartTooltip formatValue={(value) => `${value} retries`} />} />
@@ -265,14 +273,14 @@ export function MistakeTopicChart({ mistakes }) {
                         </ResponsiveContainer>
                         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                             <strong className="text-2xl font-semibold text-(--secondary-color)">{data.reduce((sum, item) => sum + item.value, 0)}</strong>
-                            <span className="text-[10px] text-(--mid-main-secondary)">retries logged</span>
+                            <span className="text-[10px] text-(--secondary-color)/75">retries logged</span>
                         </div>
                     </div>
                     <ul className="flex flex-col gap-3">
                         {data.sort((a, b) => b.value - a.value).map((item) => (
                             <li key={item.name} className="flex items-center justify-between gap-3 text-xs">
                                 <span className="flex min-w-0 items-center gap-2 font-medium text-(--secondary-color)">
-                                    <i aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
+                                    <i aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full border border-(--secondary-color)/25" style={{ backgroundColor: item.color }} />
                                     <span className="truncate">{item.name}</span>
                                 </span>
                                 <strong className="shrink-0">{item.value}</strong>

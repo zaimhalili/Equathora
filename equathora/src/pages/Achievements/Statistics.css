@@ -174,11 +174,7 @@
 }
 
 .progress-item {
-    margin-bottom: 1.5rem;
-}
-
-.progress-item:last-child {
-    margin-bottom: 0;
+    width: 100%;
 }
 
 .progress-header {
@@ -192,6 +188,10 @@
 }
 
 .progress-section {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.25rem;
     background-color: rgba(0, 0, 0, 0.1);
     padding: clamp(1rem, 2vw, 1.5rem);
     border-radius: 12px;
@@ -277,16 +277,19 @@ progress.progress-bar::-moz-progress-bar {
 }
 
 .learning-insights-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    align-items: stretch;
     gap: clamp(1rem, 2vw, 1.5rem);
+    width: 100%;
     border-top: 1px solid rgba(255, 255, 255, 0.15);
     margin-top: 1rem;
     padding-top: clamp(1rem, 2vw, 1.5rem);
 }
 
 .insight-card {
+    flex: 1 1 0;
     min-width: 0;
+    width: 100%;
     padding: clamp(1rem, 2vw, 1.25rem);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 14px;
@@ -352,9 +355,17 @@ progress.progress-bar::-moz-progress-bar {
     gap: clamp(0.75rem, 2vw, 1.5rem);
 }
 
+.difficulty-donut-layout {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    width: 100%;
+}
+
 .difficulty-donut {
     position: relative;
     width: min(100%, 180px);
+    flex: 0 0 min(100%, 180px);
     aspect-ratio: 1;
     justify-self: center;
 }
@@ -395,6 +406,8 @@ progress.progress-bar::-moz-progress-bar {
 
 .difficulty-time-legend {
     display: grid;
+    flex: 1;
+    min-width: 0;
     gap: 0.8rem;
 }
 
@@ -421,6 +434,7 @@ progress.progress-bar::-moz-progress-bar {
     height: 9px;
     flex: 0 0 auto;
     border-radius: 50%;
+    background-color: var(--difficulty-color);
 }
 
 .difficulty-time-values {
@@ -509,7 +523,21 @@ progress.progress-bar::-moz-progress-bar {
     }
 
     .learning-insights-grid {
-        grid-template-columns: 1fr;
+        flex-direction: column;
+    }
+
+    .insight-card {
+        flex: 0 0 auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .difficulty-donut-layout {
+        flex-direction: column;
+    }
+
+    .difficulty-time-legend {
+        width: 100%;
     }
 }
 

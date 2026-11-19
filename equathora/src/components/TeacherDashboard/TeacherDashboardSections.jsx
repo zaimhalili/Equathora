@@ -379,10 +379,10 @@ function MistakeRow({ mistake, onResolve, compact = false }) {
             <StudentAvatar initials={mistake.initials} />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <strong className="truncate text-[11px] font-medium text-(--secondary-color)">{mistake.topic}</strong>
-                <span className="truncate text-[10px] text-(--mid-main-secondary)">{mistake.student} · {mistake.detail}</span>
-                {!compact && <small className="text-[10px] text-(--mid-main-secondary)">{mistake.attempts} similar attempts · {mistake.when}</small>}
+                <span className="truncate text-[10px] text-(--secondary-color)/80">{mistake.student} · {mistake.detail}</span>
+                {!compact && <small className="text-[10px] text-(--secondary-color)/70">{mistake.attempts} similar attempts · {mistake.when}</small>}
             </div>
-            {compact && <span className="hidden shrink-0 text-[9px] text-(--mid-main-secondary) sm:inline">{mistake.when}</span>}
+            {compact && <span className="hidden shrink-0 text-[9px] text-(--secondary-color)/70 sm:inline">{mistake.when}</span>}
             <SecondaryButton
                 text={mistake.resolved ? <><FaCheck /> <span className="hidden sm:inline">Reviewed</span></> : <><FaCheckCircle /> <span className="hidden sm:inline">Review</span></>}
                 onClick={() => onResolve(mistake.id)}

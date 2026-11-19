@@ -5,7 +5,7 @@ import { useUserStats } from '../../context/UserStatsContext';
 import { formatTopicLabel } from '../../lib/utils';
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, Rectangle, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { FaSpinner } from 'react-icons/fa';
-import { difficultyDisplayRank, formatDifficultyLabel, getStatisticsDifficultyColor, normalizeDifficultyKey, withAlpha } from '@/hooks/useStatisticsColors';
+import { difficultyDisplayRank, formatDifficultyLabel, getStatisticsDifficultyColor, normalizeDifficultyKey } from '@/hooks/useStatisticsColors';
 import ChartTooltip from '../../components/ui/ChartTooltip';
 import AccuracyProgressBar from '../../components/ui/AccuracyProgressBar';
 
@@ -34,7 +34,10 @@ const Statistics = () => {
     : [];
   const topicPerformance = Array.isArray(stats.topicPerformance) ? stats.topicPerformance : [];
   const difficultyPerformance = Array.isArray(stats.difficultyPerformance) ? stats.difficultyPerformance : [];
-  const activeDifficultyPerformance = difficultyPerformance.filter((difficulty) => difficulty.solved > 0);
+  const allDifficultyPerformance = [...difficultyPerformance].sort(
+    (a, b) => (difficultyDisplayRank[a.key] ?? 99) - (difficultyDisplayRank[b.key] ?? 99)
+  );
+  const activeDifficultyPerformance = allDifficultyPerformance.filter((difficulty) => difficulty.solved > 0);
   const totalSolvedFromHistory = activeDifficultyPerformance.reduce((total, difficulty) => total + difficulty.solved, 0);
   const difficultyKeys = [...new Set(difficultyBreakdown
     .map((difficulty) => normalizeDifficultyKey(difficulty.key))
@@ -231,9 +234,9 @@ const Statistics = () => {
                 </div>
               )}
             </div>
-            {hasDifficultyData ? (
-              <div className="difficulty-solved-legend">
-                {activeDifficultyPerformance.map((difficulty) => (
+            {allDifficultyPerformance.length ? (
+              <div className="difficulty-time-legend">
+                {allDifficultyPerformance.map((difficulty) => (
                   <div
                     className="difficulty-time-row"
                     key={difficulty.key}
@@ -307,7 +310,7 @@ const Statistics = () => {
       </div>
 
       {/* Problems by difficulty */}
-      <div className="difficulty-section">
+      {/* <div className="difficulty-section">
         <h3>Problems by Difficulty</h3>
         <div className="difficulty-grid">
           {displayStats.difficultyBreakdown.length > 0 ? (
@@ -333,7 +336,7 @@ const Statistics = () => {
             </div>
           )}
         </div>
-      </div>
+      </div> */}
 
       {/* Favorite Topics */}
       <div className="topics-section">

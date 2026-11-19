@@ -19,7 +19,7 @@ export const difficultyPalette = [
     'var(--challenging)',
     'var(--hard)',
     'var(--advanced)',
-    'var(--expert)',
+    'var(--advanced)',
 ];
 
 export function normalizeDifficultyKey(difficulty) {
@@ -44,7 +44,7 @@ export function getDifficultyColor(difficulty, index = 0) {
         challenging: 'var(--challenging)',
         hard: 'var(--hard)',
         advanced: 'var(--advanced)',
-        expert: 'var(--expert)',
+        expert: 'var(--advanced)',
     };
 
     if (lookup[normalizedKey]) {
