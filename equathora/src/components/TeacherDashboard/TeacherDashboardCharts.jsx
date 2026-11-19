@@ -13,7 +13,7 @@ import {
     XAxis,
     YAxis
 } from 'recharts';
-import { FaChevronDown } from 'react-icons/fa';
+import { FaChevronDown, FaTimes, FaCheck } from 'react-icons/fa';
 
 const cardClass = 'flex min-w-0 flex-col gap-4 rounded-xl border border-(--french-gray)/50 bg-(--white) p-4 sm:p-5';
 const tooltipStyle = {
@@ -83,9 +83,17 @@ export function PracticeActivityChart({ activity }) {
             {data.length ? (
                 <>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-4 text-[10px] font-medium text-(--secondary-color)">
-                            <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--easy)' }} />Correct <strong>{correct.toLocaleString()}</strong></span>
-                            <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--accent-color)' }} />Incorrect <strong>{incorrect.toLocaleString()}</strong></span>
+                        <div className="flex items-center gap-4 text-(--secondary-color)">
+                            <div className="flex gap-1.5 text-(--secondary-color) text-2xl items-center font-medium">
+                                <FaCheck className='text-sm text-white bg-(--easy) rounded-full p-1' />
+                                Correct
+                                <span className='text-xs text-(--secondary-color)/70 font-medium'>{correct.toLocaleString()}</span>
+                            </div>
+                            <div className="flex gap-1.5 text-(--secondary-color) text-2xl items-center font-medium">
+                                <FaTimes className='text-sm text-white bg-(--accent-color) rounded-full p-1' />
+                                Incorrect
+                                <span className='text-xs text-(--secondary-color)/70 font-medium'>{incorrect.toLocaleString()}</span>
+                            </div>
                         </div>
                         <span className="text-[10px] text-(--mid-main-secondary)">
                             {data.length} of {selectedRange} requested practice days available

@@ -8,6 +8,7 @@ import {
     FaClipboardList,
     FaExclamationCircle,
     FaFilter,
+    FaPlus,
     FaSearch,
     FaTrash,
     FaUsers
@@ -15,7 +16,6 @@ import {
 import PrimaryButton from '../ui/Buttons/PrimaryButton';
 import SecondaryButton from '../ui/Buttons/SecondaryButton';
 import AccentButton from '../ui/Buttons/AccentButton';
-import DismissiblePopover from './DismissiblePopover';
 import {
     AccuracyTrendChart,
     AssignmentProgressChart,
@@ -23,6 +23,7 @@ import {
     PracticeActivityChart,
     StudentSupportChart
 } from './TeacherDashboardCharts';
+import AccuracyByTopic from './AccuracyByTopic';
 import TeacherDashboardStats from './TeacherDashboardStats';
 import { getCurrentAccuracy } from './teacherDashboardMetrics';
 
@@ -71,8 +72,8 @@ export function TeacherNavigation({ sections, activeSection, onSectionChange, ac
                     </select>
                     <FaChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 text-[10px] text-(--mid-main-secondary)" />
                 </label>
-                <SecondaryButton text="Create a class" onClick={onCreateClass} className="w-full justify-start rounded-xl px-3 py-2 text-xs" />
             </div>
+            <SecondaryButton text={<><FaPlus aria-hidden="true" /> Create a class</>} onClick={onCreateClass} className="mt-3 w-full justify-start rounded-xl px-3 py-2 text-xs" />
         </nav>
     );
 }
@@ -98,9 +99,13 @@ export function ClassHeading({ activeClass, studentCount, classes, onClassChange
                 </select>
                 <FaChevronDown aria-hidden="true" className="pointer-events-none absolute right-2 text-[9px] text-(--mid-main-secondary)" />
             </label>
-            <DismissiblePopover label="Class options">
-                <AccentButton text={<><FaTrash aria-hidden="true" />Delete class</>} role="menuitem" onClick={onDeleteClass} className="w-full justify-start rounded-lg px-3 py-2 text-left text-xs" />
-            </DismissiblePopover>
+            <AccentButton
+                text={<FaTrash aria-hidden="true" />}
+                onClick={onDeleteClass}
+                title="Delete class"
+                ariaLabel={`Delete ${activeClass.name} class`}
+                className="h-9 w-9 shrink-0 rounded-xl p-0"
+            />
             <div className="flex w-full items-center justify-between gap-3 rounded-xl bg-(--main-color)/70 px-3 py-2 sm:w-auto sm:min-w-52">
                 <div className="flex min-w-0 flex-col gap-0.5">
                     <span className="text-[9px] font-semibold uppercase tracking-wide text-(--mid-main-secondary)">Class code</span>
@@ -135,7 +140,7 @@ export function Overview({ activeClass, averageAccuracy, studentCount, onCopyCla
                     <div className="flex flex-col gap-4">
                         <PracticeActivityChart activity={activeClass.activity} />
                         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-                            <TopicsCard topics={activeClass.topics} />
+                            <AccuracyByTopic topics={activeClass.topics} />
                             <AccuracyTrendChart activity={activeClass.activity} />
                         </div>
                     </div>
@@ -154,20 +159,19 @@ function ClassBriefing({ activeClass, currentAccuracy }) {
     const hasDistinctStudents = leadingStudent.id !== studentToSupport.id;
 
     return (
-        <section className="rounded-2xl border-2 border-sky-200 bg-sky-50/20 p-5 sm:px-6 sm:py-5">
+        <section className="rounded-2xl border-2 border-(--accent-color)/40 bg-sky-50/20 p-5 sm:px-6 sm:py-5">
             <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-base font-semibold text-(--secondary-color)">
-                    <FaChartLine aria-hidden="true" className="text-sky-500" />
+                    <FaChartLine aria-hidden="true" className="text-(--accent-color)" />
                     Class briefing
                 </h2>
-                <span className="text-xs text-(--mid-main-secondary)">Current class snapshot</span>
             </header>
             <p className="text-sm leading-6 text-(--secondary-color)/85">
                 Class accuracy is <strong>{currentAccuracy}%</strong>
                 {strongestTopic && <>. Strongest topic: <strong>{strongestTopic.name}</strong> at <strong>{strongestTopic.accuracy}%</strong></>}
                 {focusTopic && focusTopic !== strongestTopic && <>, with <strong>{focusTopic.name}</strong> as the clearest area to revisit at <strong>{focusTopic.accuracy}%</strong></>}
                 {leadingStudent && hasDistinctStudents && (
-                    <>. <span className="rounded bg-sky-100 px-1.5 py-0.5 font-medium text-sky-800">{leadingStudent.name}</span> currently leads at <strong>{leadingStudent.accuracy}%</strong>, while <span className="rounded bg-sky-100 px-1.5 py-0.5 font-medium text-sky-800">{studentToSupport.name}</span> may benefit from extra support at <strong>{studentToSupport.accuracy}%</strong>.</>
+                    <>. <span className="rounded bg-(--accent-color)/20 px-1.5 py-0.5 font-medium text-(--dark-accent-color)">{leadingStudent.name}</span> currently leads at <strong>{leadingStudent.accuracy}%</strong>, while <span className="rounded bg-(--accent-color)/20 px-1.5 py-0.5 font-medium text-(--dark-accent-color)">{studentToSupport.name}</span> may benefit from extra support at <strong>{studentToSupport.accuracy}%</strong>.</>
                 )}
                 {leadingStudent && !hasDistinctStudents && <>. Student accuracy is <strong>{leadingStudent.accuracy}%</strong>.</>}
             </p>
@@ -183,34 +187,6 @@ function PanelHeading({ title, description, action }) {
                 <p className={mutedClass}>{description}</p>
             </div>
             {action}
-        </div>
-    );
-}
-
-function TopicsCard({ topics }) {
-    const orderedTopics = [...topics].sort((a, b) => b.accuracy - a.accuracy);
-    return (
-        <section className={`${cardClass} min-h-72`}>
-            <PanelHeading title="Accuracy by topic" description="Class accuracy across practiced topics" />
-            {orderedTopics.length ? (
-                <div className="flex flex-col gap-4 pt-1" role="img" aria-label="Class accuracy by practiced topic">
-                    {orderedTopics.map((topic) => <TopicRow topic={topic} key={topic.name} />)}
-                </div>
-            ) : <EmptyInline text="Topic insights will appear when students start practicing." />}
-        </section>
-    );
-}
-
-function TopicRow({ topic }) {
-    return (
-        <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-3 text-xs">
-                <span className="truncate font-medium text-(--secondary-color)">{topic.name}</span>
-                <strong className="shrink-0 font-semibold text-(--secondary-color)">{topic.accuracy}%</strong>
-            </div>
-            <div className="h-2 overflow-hidden rounded-full bg-(--main-color)">
-                <span className="block h-full rounded-full bg-sky-500" style={{ width: `${topic.accuracy}%` }} />
-            </div>
         </div>
     );
 }

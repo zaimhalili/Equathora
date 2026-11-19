@@ -51,18 +51,20 @@ function AssignExercisesDialog({ className, alreadyAssignedIds, onClose, onAssig
 
     return (
         <div
-            className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/40 p-3 backdrop-blur-sm sm:p-4"
+            className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/40 p-3 sm:p-4"
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget) onClose();
             }}
         >
-            <section className="relative flex max-h-[92vh] w-full max-w-2xl flex-col gap-4 overflow-hidden rounded-2xl border border-(--french-gray)/50 bg-(--white) p-4 shadow-2xl sm:p-6" role="dialog" aria-modal="true" aria-labelledby="assign-exercises-title">
-                <SecondaryButton text={<FaTimes />} className="absolute right-4 top-4 h-8 w-8 rounded-lg p-0 text-(--mid-main-secondary)" onClick={onClose} ariaLabel="Close dialog" />
-                <div className="flex flex-col gap-1 pr-9">
-                    <span className="flex items-center gap-2 text-xs text-(--mid-main-secondary)"><FaBookOpen /> {className}</span>
-                    <h2 id="assign-exercises-title" className="text-lg font-medium text-(--secondary-color)">Assign exercises</h2>
-                    <p className="text-xs text-(--mid-main-secondary)">Choose one or more exercises from the active problem library.</p>
-                </div>
+            <section className="relative flex h-[min(760px,92vh)] w-full max-w-2xl flex-col gap-4 overflow-hidden rounded-2xl border border-(--french-gray)/50 bg-(--white) p-4 shadow-2xl sm:p-6" role="dialog" aria-modal="true" aria-labelledby="assign-exercises-title">
+                <header className="flex shrink-0 items-start justify-between gap-4">
+                    <div className="flex min-w-0 flex-col gap-1">
+                        <span className="flex items-center gap-2 text-xs text-(--mid-main-secondary)"><FaBookOpen /> {className}</span>
+                        <h2 id="assign-exercises-title" className="text-lg font-medium text-(--secondary-color)">Assign exercises</h2>
+                        <p className="text-xs text-(--mid-main-secondary)">Choose one or more exercises from the active problem library.</p>
+                    </div>
+                    <SecondaryButton text={<FaTimes />} className="h-8 w-8 shrink-0 rounded-lg p-0 text-(--mid-main-secondary)" onClick={onClose} ariaLabel="Close dialog" />
+                </header>
 
                 <label className="flex h-10 shrink-0 items-center gap-2 rounded-xl border border-(--french-gray)/60 bg-(--white) px-3 text-xs text-(--mid-main-secondary) transition focus-within:border-(--mid-main-secondary) focus-within:ring-2 focus-within:ring-(--mid-main-secondary)/20">
                     <FaSearch aria-hidden="true" />

@@ -20,13 +20,13 @@
 
         /* Difficulty colors */
         --beginner: #229cb7;
-        --easy: #16a34a;
+        --easy: #31cb00;
         --standard: #65a30d;
-        --intermediate: #7c3aed;
-        --medium: #efb801;
-        --challenging: #f95616;
-        --hard: #a3142c;
-        --advanced: #494cfc;
+        --intermediate: #efb801;
+        --medium: #f95616;
+        --challenging: #a3142c;
+        --hard: #494cfc;
+        --advanced: #7c3aed;
 
         /* Achievement colors */
         --common-start: #4a2b12;
@@ -35,10 +35,10 @@
         --uncommon-start: #3e4a59;
         --uncommon-end: #9caec2;
         --uncommon-border: #c7d3df;
-        --rare-start: #6b4f09;
+        --rare-start: #9f760e;
         --rare-end: #f4c542;
         --rare-border: #ffe083;
-        --epic-start: #120f1f;
+        --epic-start: #412651;
         --epic-end: #46356f;
         --epic-border: #7f68b0;
         --legendary-start: #0a3142;
