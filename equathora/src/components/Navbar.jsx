@@ -106,6 +106,12 @@ const Navbar = () => {
       description: "Manage classes, exercises, and student progress.",
       image: Statistics
     },
+    ...(profile?.role === 'admin' ? [{
+      to: '/admin',
+      text: "Admin Dashboard",
+      description: "Manage platform administration.",
+      image: Statistics
+    }] : []),
     {
       to: '/applymentor',
       text: "Join Teacher Network",

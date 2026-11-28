@@ -12,6 +12,7 @@ import AdminFinance from '@/components/Admin/AdminFinance';
 import AdminLogs from '@/components/Admin/AdminLogs';
 import AdminEmailBriefs from '@/components/Admin/AdminEmailBriefs';
 import AdminReviewProblems from '@/components/Admin/AdminReviewProblems';
+import AdminTeacherApplications from '@/components/Admin/AdminTeacherApplications';
 
 const TAB_COMPONENTS = {
     // analytics: <AdminAnalytics />,
@@ -22,7 +23,8 @@ const TAB_COMPONENTS = {
     finance: <AdminFinance />,
     logs: <AdminLogs />,
     emailBriefs: <AdminEmailBriefs />,
-    reviewProblems: <AdminReviewProblems />
+    reviewProblems: <AdminReviewProblems />,
+    teacherApplications: <AdminTeacherApplications />
 };
 
 const TAB_DATA_SOURCE = {
@@ -35,6 +37,7 @@ const TAB_DATA_SOURCE = {
     logs: 'Mock',
     emailBriefs: 'Real',
     reviewProblems: 'Mock',
+    teacherApplications: 'Real',
 };
 
 const AdminDashboard = () => {
@@ -68,7 +71,8 @@ const AdminDashboard = () => {
         { id: 'finance', label: 'Finance' },
         { id: 'logs', label: 'Logs' },
         { id: 'emailBriefs', label: 'Email Briefs' },
-        { id: 'reviewProblems', label: 'Review Problems' }
+        { id: 'reviewProblems', label: 'Review Problems' },
+        { id: 'teacherApplications', label: 'Teacher Applications' }
     ];
     return (
         <>
