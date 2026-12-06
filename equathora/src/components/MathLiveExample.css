@@ -171,7 +171,7 @@ math-field::-webkit-scrollbar {
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    flex-wrap: wrap;
+    width:100%;
 }
 
 .ml-feedback-card {
@@ -573,14 +573,6 @@ math-field:focus-within {
 }
 
 @media (max-width: 1024px) {
-    .ml-card {
-        padding: 0.9rem;
-    }
-
-    .ml-steps-container {
-        gap: 0.6rem;
-    }
-
     .ml-output {
         max-height: 150px;
     }
@@ -605,14 +597,6 @@ math-field:focus-within {
         min-height: 500px;
     }
 
-    .ml-card {
-        padding: 0.8rem;
-    }
-
-    .ml-step-wrapper {
-        gap: 0.4rem;
-    }
-
     .ml-step-label {
         min-width: 20px;
         width: 20px;
@@ -628,22 +612,15 @@ math-field:focus-within {
 
     .ml-toolbar {
         flex-direction: row;
-        flex-wrap: wrap;
         padding-top: 0.8rem;
         gap: 0.4rem;
     }
 
     .ml-btn {
-        flex: 1;
         min-width: 80px;
         text-align: center;
         padding: 0.7rem 0.8rem;
         font-size: 12px;
-    }
-
-    .ml-btn.submit {
-        flex: 1;
-        min-width: 100px;
     }
 
     .ml-btn.clear {
@@ -701,18 +678,6 @@ math-field:focus-within {
     .ml-usage-instructions {
         padding: 0.35rem 0;
         font-size: 10px;
-    }
-
-    .ml-card {
-        padding: 0.5rem;
-    }
-
-    .ml-steps-container {
-        gap: 0.5rem;
-    }
-
-    .ml-step-wrapper {
-        gap: 0.3rem;
     }
 
     .ml-step-label {

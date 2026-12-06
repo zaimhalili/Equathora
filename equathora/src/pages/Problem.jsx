@@ -50,6 +50,7 @@ import {
     notifyStreakMilestone,
 } from '../lib/notificationService';
 import { useUserProfile } from '@/hooks/useUserProfile';
+import { useRecommendedProblem } from '@/hooks/useRecommendedProblem';
 import OverflowChecker from './OverflowChecker.jsx';
 import { useSubscription } from '@/hooks/SubscriptionContext.jsx';
 import { supabase } from '@/lib/supabaseClient';
@@ -122,12 +123,44 @@ const hydrateStoredSubmissions = (records = []) => {
     return hydrated.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 };
 
+const drawSmoothStroke = (context, points) => {
+    if (!points?.length) return;
+
+    context.beginPath();
+    context.moveTo(points[0].x, points[0].y);
+
+    if (points.length === 1) {
+        context.arc(points[0].x, points[0].y, context.lineWidth / 2, 0, Math.PI * 2);
+        context.fill();
+        return;
+    }
+
+    for (let index = 1; index < points.length - 1; index += 1) {
+        const current = points[index];
+        const next = points[index + 1];
+        context.quadraticCurveTo(
+            current.x,
+            current.y,
+            (current.x + next.x) / 2,
+            (current.y + next.y) / 2
+        );
+    }
+
+    const lastPoint = points[points.length - 1];
+    context.lineTo(lastPoint.x, lastPoint.y);
+    context.stroke();
+};
+
 const Problem = () => {
     const { premium, loading: subLoading } = useSubscription();
     const chatPanelRef = useRef(null);
     const { slug } = useParams();
     const navigate = useNavigate();
-    const { user } = useUserProfile();
+    const { user, loading: userLoading } = useUserProfile();
+    const {
+        recommendedProblemIds,
+        isFetching: recommendationsLoading
+    } = useRecommendedProblem(premium, subLoading);
 
     // Extract problem ID from slug for backwards compatibility
     const numericProblemId = extractIdFromSlug(slug);
@@ -141,6 +174,7 @@ const Problem = () => {
     useEffect(() => {
         const loadProblems = async () => {
             setLoading(true);
+            setProblem(null);
             try {
                 const [problemData, problemsList] = await Promise.all([
                     getProblemBySlug(slug),
@@ -295,6 +329,7 @@ const Problem = () => {
     const problemSolvedRef = useRef(false);
     const canvasRef = useRef(null);
     const isDrawingRef = useRef(false);
+    const activePointerIdRef = useRef(null);
     const currentStrokeRef = useRef([]);
     const sessionStartRef = useRef(Date.now());
     const strokesCacheRef = useRef({});
@@ -307,6 +342,47 @@ const Problem = () => {
     const problemStorageScope = problem?.id ? `${problem.id}:${userStorageScope}` : '';
     const mathDraftStorageKey = problemStorageScope ? `equathora:math-draft:${problemStorageScope}` : '';
     const sigmaChatStorageKey = problemStorageScope ? `equathora:sigma-chat:${problemStorageScope}` : '';
+    const helpModalShownForUserRef = useRef(null);
+
+    useEffect(() => {
+        if (
+            !problem?.id
+            || !user?.id
+            || userLoading
+            || subLoading
+            || recommendationsLoading
+            || problem.locked
+            || (problem.is_premium && !premium)
+            || !recommendedProblemIds.includes(String(problem.id))
+            || helpModalShownForUserRef.current === user.id
+        ) {
+            return;
+        }
+
+        const storageKey = `equathora:problem-help-seen:${user.id}`;
+        try {
+            if (window.localStorage.getItem(storageKey) === 'true') {
+                helpModalShownForUserRef.current = user.id;
+                return;
+            }
+            window.localStorage.setItem(storageKey, 'true');
+        } catch (error) {
+            console.error('Failed to persist first-time problem help state:', error);
+        }
+
+        helpModalShownForUserRef.current = user.id;
+        setShowHelpModal(true);
+    }, [
+        problem?.id,
+        problem?.locked,
+        problem?.is_premium,
+        user?.id,
+        userLoading,
+        subLoading,
+        recommendationsLoading,
+        recommendedProblemIds,
+        premium
+    ]);
 
     const openSigmaChat = useCallback((message) => {
         if (!message) return;
@@ -343,27 +419,21 @@ const Problem = () => {
         allStrokes.forEach((stroke) => {
             if (!stroke?.points?.length) return;
             ctx.strokeStyle = resolveColor(stroke.color) || 'black';
-            ctx.lineWidth = 3;
+            ctx.fillStyle = ctx.strokeStyle;
+            ctx.lineWidth = 2.25;
             ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
-            stroke.points.slice(1).forEach((point) => {
-                ctx.lineTo(point.x, point.y);
-            });
-            ctx.stroke();
+            ctx.lineJoin = 'round';
+            drawSmoothStroke(ctx, stroke.points);
         });
 
         // Also draw current stroke if actively drawing
         if (isDrawingRef.current && currentStrokeRef.current.length > 0) {
             ctx.strokeStyle = resolveColor(drawingColor) || 'black';
-            ctx.lineWidth = 3;
+            ctx.fillStyle = ctx.strokeStyle;
+            ctx.lineWidth = 2.25;
             ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(currentStrokeRef.current[0].x, currentStrokeRef.current[0].y);
-            currentStrokeRef.current.slice(1).forEach((point) => {
-                ctx.lineTo(point.x, point.y);
-            });
-            ctx.stroke();
+            ctx.lineJoin = 'round';
+            drawSmoothStroke(ctx, currentStrokeRef.current);
         }
     }, [strokes, drawingColor, resolveColor]);
 
@@ -372,51 +442,49 @@ const Problem = () => {
         if (!canvas) return null;
 
         const rect = canvas.getBoundingClientRect();
-        const clientX = event.clientX ?? event.touches?.[0]?.clientX;
-        const clientY = event.clientY ?? event.touches?.[0]?.clientY;
-        if (clientX == null || clientY == null) return null;
+        if (event.clientX == null || event.clientY == null || !rect.width || !rect.height) return null;
 
         return {
-            x: clientX - rect.left,
-            y: clientY - rect.top
+            x: (event.clientX - rect.left) * (canvas.width / rect.width),
+            y: (event.clientY - rect.top) * (canvas.height / rect.height)
         };
     }, []);
 
     const startDrawing = useCallback((event) => {
+        if (isDrawingRef.current || event.button !== 0) return;
+
         const point = getCanvasPoint(event);
         if (!point) return;
 
         isDrawingRef.current = true;
+        activePointerIdRef.current = event.pointerId;
         currentStrokeRef.current = [point];
-    }, [getCanvasPoint]);
+        if (typeof event.currentTarget.setPointerCapture === 'function') {
+            event.currentTarget.setPointerCapture(event.pointerId);
+        }
+        redrawCanvas();
+    }, [getCanvasPoint, redrawCanvas]);
 
     const drawStroke = useCallback((event) => {
-        if (!isDrawingRef.current) return;
+        if (!isDrawingRef.current || event.pointerId !== activePointerIdRef.current) return;
 
         const point = getCanvasPoint(event);
         if (!point) return;
 
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-
-        const ctx = canvas.getContext('2d');
-        const lastPoint = currentStrokeRef.current[currentStrokeRef.current.length - 1];
-
-        ctx.strokeStyle = resolveColor(drawingColor) || 'black';
-        ctx.lineWidth = 3;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(lastPoint.x, lastPoint.y);
-        ctx.lineTo(point.x, point.y);
-        ctx.stroke();
-
         currentStrokeRef.current.push(point);
-    }, [drawingColor, getCanvasPoint, resolveColor]);
+        redrawCanvas();
+    }, [getCanvasPoint, redrawCanvas]);
 
-    const endDrawing = useCallback(() => {
-        if (!isDrawingRef.current) return;
+    const endDrawing = useCallback((event) => {
+        if (
+            !isDrawingRef.current
+            || (event?.pointerId != null && event.pointerId !== activePointerIdRef.current)
+        ) {
+            return;
+        }
 
         isDrawingRef.current = false;
+        activePointerIdRef.current = null;
         // Always save strokes, even single points (for quick clicks/taps)
         if (currentStrokeRef.current.length >= 1) {
             const strokeToSave = { color: drawingColor, points: [...currentStrokeRef.current] };
@@ -572,7 +640,7 @@ const Problem = () => {
 
             const width = canvas.offsetWidth || 0;
             canvas.width = width;
-            canvas.height = 220;
+            canvas.height = canvas.offsetHeight || 192;
             redrawCanvas();
         };
 
@@ -1134,7 +1202,7 @@ const Problem = () => {
                     {/* Description Side Left Side */}
                     <aside className={`flex flex-col w-full rounded-xl bg-(--main-color) text-(--secondary-color) overflow-hidden border border-(--white) h-full transition-all duration-300 ${descriptionCollapsed ? 'lg:w-12 lg:min-w-12' : 'lg:w-1/2 '}`}>
                         <div className={`w-full py-1.5 md:py-2 flex bg-(--french-gray) px-2 rounded-t-lg ${descriptionCollapsed ? 'lg:flex-col lg:h-full lg:py-4 lg:px-1' : 'justify-between'}`}>
-                            <div className={`flex gap-1 flex-wrap ${descriptionCollapsed && 'lg:flex-col lg:gap-3 lg:flex-1 lg:justify-center lg:w-full'}`}>
+                            <div className={`flex gap-1 overflow-x-scroll scrollbar-none ${descriptionCollapsed && 'lg:flex-col lg:gap-3 lg:flex-1 lg:justify-center lg:w-full'}`}>
                                 {/* Description Button */}
                                 <button type="button" onClick={() => {
                                     setShowDescription(true);
@@ -1243,7 +1311,7 @@ const Problem = () => {
                             </button>
                         </div>
 
-                        <article className={`transition-all duration-300 ease-in-out w-full rounded-b-lg bg-(--main-color) flex flex-col  text-(--secondary-color) lg:flex ${showTop ? 'max-h-0 opacity-0 overflow-hidden' : 'h-[calc(100vh-100px)] lg:h-[calc(100vh-72px-74px)] overflow-y-auto opacity-100 flex'} ${descriptionCollapsed ? 'lg:hidden' : ''}`}>
+                        <article className={`transition-all duration-300 ease-in-out w-full rounded-b-lg bg-(--main-color) flex flex-col  text-(--secondary-color) lg:flex ${showTop ? 'max-h-0 opacity-0 overflow-hidden' : 'lg:h-[calc(100vh-100px)] lg:h-[calc(100vh-72px-74px)] overflow-y-auto opacity-100 flex'} ${descriptionCollapsed ? 'lg:hidden' : ''}`}>
 
                             <div className={`w-full p-4 flex flex-col gap-3 flex-1 problem-description-scroll h-full`}>
                                 {/* Problem Title & Badges */}
@@ -1364,15 +1432,9 @@ const Problem = () => {
                                                             style={{ touchAction: 'none' }}
                                                             onPointerDown={(e) => { e.preventDefault(); startDrawing(e); }}
                                                             onPointerMove={(e) => { e.preventDefault(); drawStroke(e); }}
-                                                            onPointerUp={(e) => { e.preventDefault(); endDrawing(); }}
-                                                            onPointerLeave={(e) => { e.preventDefault(); endDrawing(); }}
-                                                            onMouseDown={(e) => { e.preventDefault(); startDrawing(e); }}
-                                                            onMouseMove={(e) => { e.preventDefault(); drawStroke(e); }}
-                                                            onMouseUp={(e) => { e.preventDefault(); endDrawing(); }}
-                                                            onMouseLeave={(e) => { e.preventDefault(); endDrawing(); }}
-                                                            onTouchStart={(e) => { e.preventDefault(); startDrawing(e); }}
-                                                            onTouchMove={(e) => { e.preventDefault(); drawStroke(e); }}
-                                                            onTouchEnd={(e) => { e.preventDefault(); endDrawing(); }}
+                                                            onPointerUp={(e) => { e.preventDefault(); endDrawing(e); }}
+                                                            onPointerCancel={(e) => { e.preventDefault(); endDrawing(e); }}
+                                                            onLostPointerCapture={endDrawing}
                                                         />
                                                     </div>
                                                 </div>

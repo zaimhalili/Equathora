@@ -14,10 +14,8 @@ import {
 } from './dailyRecommendations';
 
 /**
- * Returns the same "next up" problem the Journey page's Daily Mission
- * would recommend right now (same subjects, level, and challenge
- * preference logic as Journey.jsx / DailyTrack.jsx), or null if there
- * isn't an eligible uncompleted recommendation.
+ * Returns all of the problems currently recommended by the Journey page's
+ * Daily Mission, in the same order and with the same eligibility rules.
  *
  * @param {boolean} isPremiumUser - Whether the current user has an active
  * premium subscription. When false (or omitted), premium-only problems
@@ -25,10 +23,11 @@ import {
  * Problem" link (Navbar, Sidebar) never sends a free user into a
  * paywalled problem.
  *
- * IMPORTANT: callers must treat null as unavailable and must not build a
- * /problems/:slug link from it or navigate to an unrelated fallback.
+ * The returned list is empty when there are no eligible recommendations.
+ * Callers should not build a problem link or navigate to an unrelated fallback
+ * when no recommendation is available.
  */
-export async function getNextRecommendedProblem(isPremiumUser = false) {
+export async function getRecommendedPlanProblems(isPremiumUser = false) {
     try {
         const [problems, completedProblems, submissions, profile, topics] = await Promise.all([
             getProblemsAll(),
@@ -38,7 +37,7 @@ export async function getNextRecommendedProblem(isPremiumUser = false) {
             getStudentTopics()
         ]);
 
-        if (!topics?.length || !problems || problems.length === 0) return null;
+        if (!topics?.length || !problems || problems.length === 0) return [];
 
         const completedSet = new Set((completedProblems || []).map(id => String(id)));
         const attemptedSet = new Set((submissions || []).map(sub => String(sub.problem_id)));
@@ -53,15 +52,19 @@ export async function getNextRecommendedProblem(isPremiumUser = false) {
             attemptedSet,
             premium: isPremiumUser
         });
-        const next = candidates[0];
-        if (!next) return null;
-
-        const slug = next.slug || generateProblemSlug(next.title, next.id);
-        if (!slug) return null;
-
-        return { ...next, slug };
+        return candidates
+            .map(problem => {
+                const slug = problem.slug || generateProblemSlug(problem.title, problem.id);
+                return slug ? { ...problem, slug } : null;
+            })
+            .filter(Boolean);
     } catch (err) {
-        console.error("[nextRecommendedProblem] getNextRecommendedProblem failed:", err);
-        return null;
+        console.error("[nextRecommendedProblem] getRecommendedPlanProblems failed:", err);
+        return [];
     }
+}
+
+export async function getNextRecommendedProblem(isPremiumUser = false) {
+    const [nextProblem] = await getRecommendedPlanProblems(isPremiumUser);
+    return nextProblem || null;
 }

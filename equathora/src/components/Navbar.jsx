@@ -83,6 +83,33 @@ const Navbar = () => {
     }
   ];
 
+  const toolsItems = [
+    {
+      to: '/applymentor',
+      text: "Join Teacher Network",
+      description: "Shape the future of Equathora teaching.",
+      image: Mentoring
+    },
+    {
+      to: '/teacher',
+      text: "Teacher Dashboard",
+      description: "Manage classes and student progress.",
+      image: Statistics
+    },
+    ...(profile?.role === 'admin' ? [{
+      to: '/admin',
+      text: "Admin Dashboard",
+      description: "Manage platform administration.",
+      image: Statistics
+    }] : []),
+    {
+      to: "/about",
+      text: "About Equathora",
+      description: "Learn about Equathora's mission.",
+      image: AboutUs
+    }
+  ];
+
   const communityItems = [
     {
       to: '/leaderboards/global',
@@ -97,12 +124,6 @@ const Navbar = () => {
       image: Mail
     },
     {
-      to: '/applymentor',
-      text: "Join Teacher Network",
-      description: "Shape the future of Equathora teaching.",
-      image: Mentoring
-    },
-    {
       to: "https://discord.gg/s6tNSbyhB7",
       text: "Join our Discord",
       description: "Meet the Equathora community.",
@@ -111,32 +132,12 @@ const Navbar = () => {
     }
   ];
 
-  const toolsAndSupportItems = [
-    {
-      to: '/teacher',
-      text: "Teacher Dashboard",
-      description: "Manage classes, and student progress.",
-      image: Statistics
-    },
-    ...(profile?.role === 'admin' ? [{
-      to: '/admin',
-      text: "Admin Dashboard",
-      description: "Manage platform administration.",
-      image: Statistics
-    }] : []),
-    {
-      to: '/helpCenter',
-      text: "Help Center",
-      description: "FAQs and platform support.",
-      image: Faq
-    },
-    {
-      to: "/about",
-      text: "About equathora",
-      description: "Learn about its mission and vision.",
-      image: AboutUs
-    }
-  ];
+  const helpCenterItem = {
+    to: '/helpCenter',
+    text: "Help Center",
+    description: "FAQs and platform support.",
+    image: Faq
+  };
 
   const notificationItems = [
     {
@@ -190,6 +191,7 @@ const Navbar = () => {
       description: "Manage your account and preferences",
       image: Settings
     },
+    helpCenterItem,
     {
       text: "Sign Out",
       description: "Securely log out of your account",
@@ -230,10 +232,10 @@ const Navbar = () => {
                 <Dropdown label="Learn" items={learnItems} />
               </li>
               <li className='pl-6 lg:pl-4 shrink-0 max-lg:hidden text-(--secondary-color)'>
-                <Dropdown label="Community" items={communityItems} />
+                <Dropdown label="Tools" items={toolsItems} />
               </li>
               <li className='pl-6 lg:pl-4 shrink-0 max-lg:hidden text-(--secondary-color)'>
-                <Dropdown label="Tools & Support" items={toolsAndSupportItems} />
+                <Dropdown label="Community" items={communityItems} />
               </li>
             </ul>
 
@@ -315,8 +317,9 @@ const Navbar = () => {
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         learnItems={learnItems}
+        toolsItems={toolsItems}
         communityItems={communityItems}
-        toolsAndSupportItems={toolsAndSupportItems}
+        helpCenterItem={helpCenterItem}
       />
     </>
   );

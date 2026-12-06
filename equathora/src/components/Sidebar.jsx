@@ -36,8 +36,9 @@ const Sidebar = ({
     isOpen,
     onClose,
     learnItems,
+    toolsItems,
     communityItems,
-    toolsAndSupportItems
+    helpCenterItem
 }) => {
     const { profile } = useUserProfile();
     const { premium } = useSubscription();
@@ -258,6 +259,22 @@ const Sidebar = ({
                         )}
                     </div>
 
+                    {/* Tools Section */}
+                    <div className="border-b border-gray-700/20">
+                        <button
+                            onClick={() => toggleSection('tools')}
+                            className="w-full flex items-center justify-between px-5 py-4 font-semibold text-lg hover:bg-white/5 transition-colors"
+                        >
+                            <span>Tools</span>
+                            {openSections.tools ? <FaChevronUp size={20} /> : <FaChevronDown size={20} />}
+                        </button>
+                        {openSections.tools && (
+                            <div className="pl-7 pr-5 pb-4 space-y-2">
+                                {renderNavigationItems(toolsItems)}
+                            </div>
+                        )}
+                    </div>
+
                     {/* Community Section */}
                     <div className="border-b border-gray-700/20">
                         <button
@@ -348,6 +365,7 @@ const Sidebar = ({
                                     <img src={Settings} alt="" className="w-7 h-7 object-contain transition-transform duration-200 group-hover:scale-110" />
                                     <span>Settings</span>
                                 </Link>
+                                {renderNavigationItems([helpCenterItem])}
                                 <Link
                                     to="/systemupdates"
                                     onClick={onClose}
@@ -360,21 +378,6 @@ const Sidebar = ({
                         )}
                     </div>
 
-                    {/* Tools & Support Section */}
-                    <div className="border-b border-gray-700/20">
-                        <button
-                            onClick={() => toggleSection('tools')}
-                            className="w-full flex items-center justify-between px-5 py-4 font-semibold text-lg hover:bg-white/5 transition-colors"
-                        >
-                            <span>Tools &amp; Support</span>
-                            {openSections.tools ? <FaChevronUp size={20} /> : <FaChevronDown size={20} />}
-                        </button>
-                        {openSections.tools && (
-                            <div className="pl-7 pr-5 pb-4 space-y-2">
-                                {renderNavigationItems(toolsAndSupportItems)}
-                            </div>
-                        )}
-                    </div>
                 </div>
 
                 {/* Footer Actions */}

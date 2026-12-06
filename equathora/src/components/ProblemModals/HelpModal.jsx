@@ -54,7 +54,7 @@ const HelpModal = ({ isOpen, onClose }) => {
                             <FaCalculator className='text-(--accent-color)' /> Entering Your Solution
                         </h3>
                         <ul className=' text-sm text-(--secondary-color) leading-relaxed list-disc list-inside flex flex-col'>
-                            <li>Use the <strong>MathLive editor on the right side</strong> to write your solution</li>
+                            <li>Use the <strong>Step by step editor on the <span className='inline lg:hidden'>bottom</span> <span className='hidden lg:inline'>right side</span></strong> to write your solution</li>
                             <li>Work through the problem step-by-step in separate boxes</li>
                             <li>Click (Enter) or the button "+ Add New Line" to add more steps to your mathematical solution</li>
                             <li>Use the math toolbar to insert equations, symbols, fractions, and expressions</li>

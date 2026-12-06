@@ -43,7 +43,7 @@ const CommunityPosts = () => {
             {/* View All Link - shown only if there are more than 3 posts */}
             {hasMorePosts && (
               <div className='w-full flex items-center justify-center'>
-                <Link to="/blogs" className='text-md text-(--secondary-color) pt-1 transition-colors flex hover:underline! active:scale-99 items-center gap-2 underline-2'>
+                <Link to="/blogs" className='text-md text-(--secondary-color) pt-1 transition-colors flex hover:underline! active:scale-99 items-center gap-2 underline-2 font-medium!'>
                   View All Posts <FaArrowRight />
                 </Link>
               </div>

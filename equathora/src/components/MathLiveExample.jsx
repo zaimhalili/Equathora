@@ -438,7 +438,7 @@ export default function MathLiveEditor({
                                                     <FaPlus />
                                                     Add next step...
                                                 </span>
-                                                <FaLevelDownAlt className="ml-add-step-enter" aria-hidden="true" />
+                                                <FaLevelDownAlt className="ml-add-step-enter text-(--secondary-color)/70" aria-hidden="true" />
                                             </button>
                                         )}
 
@@ -485,12 +485,12 @@ export default function MathLiveEditor({
 
                 <div className="ml-toolbar-sticky">
                     <div className="ml-toolbar">
-                        <button className="ml-btn clear flex gap-1 order-2 sm:order-1" onClick={() => setDeleteAllPopup(true)}>
+                        <button className="ml-btn clear flex gap-1" onClick={() => setDeleteAllPopup(true)}>
                             <FaTrash />
-                            <p>Clear All</p>
+                            <p className="hidden lg:inline">Clear All</p>
                         </button>
-                        <div className="flex gap-2 w-full sm:w-auto sm:order-2">
-                            <button className={`ml-btn submit flex-1 ${isSubmitting ? 'active:scale-100 hover:bg-[linear-gradient(360deg,var(--dark-accent-color),var(--dark-accent-color))] !cursor-not-allowed active:!translate-y-0' : ''}`} onClick={handleSubmit} disabled={isSubmitting}>
+                        <div className="flex gap-2 w-auto order-2">
+                            <button className={`ml-btn submit ${isSubmitting ? 'active:scale-100 hover:bg-[linear-gradient(360deg,var(--dark-accent-color),var(--dark-accent-color))] !cursor-not-allowed active:!translate-y-0' : ''}`} onClick={handleSubmit} disabled={isSubmitting}>
                                 {isSubmitting ? "Checking..." : "Submit Solution"}
                             </button>
                             {showNextProblem && (

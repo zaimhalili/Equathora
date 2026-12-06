@@ -1,12 +1,12 @@
-import { useState, useEffect } from 'react';
-import { getNextRecommendedProblem } from '@/lib/Dashboard/nextRecommendedProblem';
+import { useState, useEffect, useMemo } from 'react';
+import { getRecommendedPlanProblems } from '@/lib/Dashboard/nextRecommendedProblem';
 
 const inFlightRecommendations = new Map();
 
 function loadRecommendedProblem(premium, refreshVersion) {
     const key = `${Boolean(premium)}:${refreshVersion}`;
     if (!inFlightRecommendations.has(key)) {
-        const request = getNextRecommendedProblem(Boolean(premium)).finally(() => {
+        const request = getRecommendedPlanProblems(Boolean(premium)).finally(() => {
             if (inFlightRecommendations.get(key) === request) {
                 inFlightRecommendations.delete(key);
             }
@@ -35,14 +35,14 @@ export const useRecommendedProblem = (premium, isLoading) => {
 
         async function loadProblem() {
             try {
-                const problem = await loadRecommendedProblem(premium, refreshVersion);
+                const problems = await loadRecommendedProblem(premium, refreshVersion);
                 if (!isCancelled) {
-                    setResult({ key: requestKey, problem: problem || null });
+                    setResult({ key: requestKey, problems: problems || [] });
                 }
             } catch (err) {
                 if (!isCancelled) {
                     console.error("Failed to load recommended problem", err);
-                    setResult({ key: requestKey, problem: null });
+                    setResult({ key: requestKey, problems: [] });
                 }
             }
         }
@@ -55,8 +55,16 @@ export const useRecommendedProblem = (premium, isLoading) => {
     }, [premium, isLoading, refreshVersion, requestKey]);
 
     const isFetching = isLoading || result?.key !== requestKey;
-    const nextProblem = isFetching ? null : result.problem;
+    const recommendedProblems = useMemo(
+        () => (isFetching ? [] : result?.problems || []),
+        [isFetching, result]
+    );
+    const recommendedProblemIds = useMemo(
+        () => recommendedProblems.map(problem => String(problem.id)),
+        [recommendedProblems]
+    );
+    const nextProblem = recommendedProblems[0] || null;
     const targetPath = nextProblem?.slug ? `/problems/${nextProblem.slug}` : null;
 
-    return { nextProblem, targetPath, isFetching };
+    return { nextProblem, targetPath, isFetching, recommendedProblemIds };
 };

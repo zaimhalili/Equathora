@@ -23,8 +23,24 @@ import { useRecommendedProblem } from '@/hooks/useRecommendedProblem';
 import { FaSpinner } from 'react-icons/fa';
 import SecondaryButton from '@/components/ui/Buttons/SecondaryButton.jsx';
 
+const getTimeBasedWelcome = () => {
+    const hour = new Date().getHours();
+
+    if (hour >= 5 && hour < 12) {
+        return { greeting: 'Good morning', message: 'Ready to tackle a fun challenge?' };
+    }
+    if (hour >= 12 && hour < 18) {
+        return { greeting: 'Good afternoon', message: 'Keep your learning momentum going.' };
+    }
+    if (hour >= 18 && hour < 22) {
+        return { greeting: 'Good evening', message: 'End your day with one small win.' };
+    }
+    return { greeting: 'Good night', message: "Your next challenge will be here when you're ready." };
+};
+
 const Dashboard = () => {
     const { username } = useUser();
+    const welcome = getTimeBasedWelcome();
     const { premium, loading: subLoading } = useSubscription();
     const [showUpgradedPopup, setShowUpgradedPopup] = useState(false);
     const {
@@ -63,7 +79,7 @@ const Dashboard = () => {
                                     className="text-4xl text-center md:text-left pb-2 cursor-default font-medium"
                                 >
                                     {premium && (<FaCrown className='text-amber-500 inline pb-2 pr-1' />)}
-                                    Welcome Back, {username}!
+                                    {welcome.greeting}, {username}!
                                 </motion.h1>
                                 <motion.h4
                                     initial={{ opacity: 0, y: 20 }}
@@ -71,7 +87,7 @@ const Dashboard = () => {
                                     transition={{ duration: 0.5, delay: 0.2 }}
                                     className="text-md text-center md:text-left lg:text-lg leading-[1.2] w-4/5 lg:w-[90%] cursor-default text-(--secondary-color)"
                                 >
-                                    Tackle fun math and logic challenges with guided support to master your topics. <span className="font-semibold">Equathora is open, student-centered, and built to grow with you.</span>
+                                    {welcome.message}
                                 </motion.h4>
 
                                 {/* Where To Start Section/ 4 Main Blocks */}
