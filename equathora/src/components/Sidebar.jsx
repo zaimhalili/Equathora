@@ -1,15 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { FaTimes, FaDiscord, FaChevronDown, FaChevronUp } from 'react-icons/fa';
+import { FaTimes, FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import GuestAvatar from '../assets/images/guestAvatar.png';
-import Daily from '../assets/images/questionMark1.svg';
-import Leaderboards from '../assets/images/leaderboards.svg';
-import Favourite from '../assets/images/favourite.svg';
-import PremiumIcon from '../assets/images/Premium.svg';
-import Journey from '../assets/images/journey.svg';
-import Mentoring from '../assets/images/mentoring.svg';
-import Faq from '../assets/images/faq.svg';
-import AboutUs from '../assets/images/about.svg';
 import LogoutIMG from '../assets/images/logout.svg';
 import Statistics from '../assets/images/statistics.svg';
 import Settings from '../assets/images/settings.svg';
@@ -17,14 +9,12 @@ import Updates from '../assets/images/updates.svg';
 import Notifications from '../assets/images/notificationsDD.svg';
 import Achievements from '../assets/images/achievementsDD.svg';
 import Events from '../assets/images/specialEvents.svg';
-import Books from '../assets/images/learningBooks.svg';
 import Sigma from '../assets/logo/TransparentSymbol.png';
 import { supabase } from '../lib/supabaseClient';
 import { clearUserData } from '../lib/userStorage';
 import { useUserProfile } from '../hooks/useUserProfile';
 import { useUserStats } from '../context/UserStatsContext';
 import { useSubscription } from '@/hooks/SubscriptionContext';
-import Mail from '../assets/images/mail1.svg';
 
 const getLowResAvatarUrl = (avatarUrl) => {
     if (!avatarUrl || typeof avatarUrl !== 'string' || avatarUrl.trim() === '') {
@@ -42,7 +32,13 @@ const getLowResAvatarUrl = (avatarUrl) => {
     }
 };
 
-const Sidebar = ({ isOpen, onClose, dailyProblemTo, dailyProblemLoading }) => {
+const Sidebar = ({
+    isOpen,
+    onClose,
+    learnItems,
+    communityItems,
+    toolsAndSupportItems
+}) => {
     const { profile } = useUserProfile();
     const { premium } = useSubscription();
     const { stats } = useUserStats();
@@ -52,9 +48,9 @@ const Sidebar = ({ isOpen, onClose, dailyProblemTo, dailyProblemLoading }) => {
     // Accordion section states
     const [openSections, setOpenSections] = useState({
         learn: true,
-        discover: false,
+        community: false,
         achievements: false,
-        more: false,
+        tools: false,
         account: false,
     });
 
@@ -104,6 +100,67 @@ const Sidebar = ({ isOpen, onClose, dailyProblemTo, dailyProblemLoading }) => {
         await supabase.auth.signOut();
         window.location.href = '/';
     };
+
+    const renderNavigationItems = (items) => items.map((item) => {
+        const itemClassName = 'group flex items-center gap-4 py-3 text-lg opacity-90 hover:opacity-100 hover:text-(--accent-color) hover:translate-x-1.5 transition-all duration-200 ease-out';
+        const icon = item.icon
+            ? <span className="w-7 h-7 flex items-center justify-center">{React.cloneElement(item.icon, { size: 28 })}</span>
+            : <img src={item.image} alt="" className="w-7 h-7 object-contain transition-transform duration-200 group-hover:scale-110" />;
+        const content = (
+            <>
+                {icon}
+                <span>{item.text}</span>
+                {item.loading && (
+                    <span
+                        className="ml-auto h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin"
+                        aria-hidden="true"
+                    />
+                )}
+            </>
+        );
+
+        if (item.disabled || !item.to) {
+            return (
+                <div
+                    key={item.text}
+                    className={`${itemClassName} opacity-65`}
+                    role={item.loading ? 'status' : undefined}
+                    aria-busy={item.loading || undefined}
+                    aria-disabled="true"
+                    title={item.description}
+                >
+                    {content}
+                </div>
+            );
+        }
+
+        if (item.external) {
+            return (
+                <a
+                    key={item.to}
+                    href={item.to}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={onClose}
+                    className={itemClassName}
+                >
+                    {content}
+                </a>
+            );
+        }
+
+        return (
+            <Link
+                key={item.to}
+                to={item.to}
+                state={item.state}
+                onClick={onClose}
+                className={itemClassName}
+            >
+                {content}
+            </Link>
+        );
+    });
 
     if (!isOpen) return null;
 
@@ -196,86 +253,23 @@ const Sidebar = ({ isOpen, onClose, dailyProblemTo, dailyProblemLoading }) => {
                         </button>
                         {openSections.learn && (
                             <div className="pl-7 pr-5 pb-4 space-y-2">
-                                {dailyProblemTo ? (
-                                    <Link
-                                        to={dailyProblemTo}
-                                        onClick={onClose}
-                                        className="group flex items-center gap-4 py-3 text-lg opacity-90 hover:opacity-100 hover:text-(--accent-color) hover:translate-x-1.5 transition-all duration-200 ease-out"
-                                    >
-                                        <img src={Daily} alt="" className="w-7 h-7 object-contain transition-transform duration-200 group-hover:scale-110" />
-                                        <span>Daily Problem</span>
-                                    </Link>
-                                ) : (
-                                    <div
-                                        className="flex items-center gap-4 py-3 text-lg opacity-65"
-                                        role={dailyProblemLoading ? "status" : undefined}
-                                        aria-busy={dailyProblemLoading || undefined}
-                                    >
-                                        <img src={Daily} alt="" className="w-7 h-7 object-contain" />
-                                        <span>{dailyProblemLoading ? "Loading Daily Problem..." : "No Daily Problem Available"}</span>
-                                        {dailyProblemLoading && (
-                                            <span
-                                                className="ml-auto h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin"
-                                                aria-hidden="true"
-                                            />
-                                        )}
-                                    </div>
-                                )}
-                                <Link
-                                    to="/journey"
-                                    onClick={onClose}
-                                    className="group flex items-center gap-4 py-3 text-lg opacity-90 hover:opacity-100 hover:text-(--accent-color) hover:translate-x-1.5 transition-all duration-200 ease-out"
-                                >
-                                    <img src={Journey} alt="" className="w-7 h-7 object-contain transition-transform duration-200 group-hover:scale-110" />
-                                    <span>Your Journey</span>
-                                </Link>
-                                <Link
-                                    to="/learn"
-                                    onClick={onClose}
-                                    className="group flex items-center gap-4 py-3 text-lg opacity-90 hover:opacity-100 hover:text-(--accent-color) hover:translate-x-1.5 transition-all duration-200 ease-out"
-                                >
-                                    <img src={Books} alt="" className="w-7 h-7 object-contain transition-transform duration-200 group-hover:scale-110" />
-                                    <span>Browse Problems</span>
-                                </Link>
+                                {renderNavigationItems(learnItems)}
                             </div>
                         )}
                     </div>
 
-                    {/* Discover Section */}
+                    {/* Community Section */}
                     <div className="border-b border-gray-700/20">
                         <button
-                            onClick={() => toggleSection('discover')}
+                            onClick={() => toggleSection('community')}
                             className="w-full flex items-center justify-between px-5 py-4 font-semibold text-lg hover:bg-white/5 transition-colors"
                         >
-                            <span>Discover</span>
-                            {openSections.discover ? <FaChevronUp size={20} /> : <FaChevronDown size={20} />}
+                            <span>Community</span>
+                            {openSections.community ? <FaChevronUp size={20} /> : <FaChevronDown size={20} />}
                         </button>
-                        {openSections.discover && (
+                        {openSections.community && (
                             <div className="pl-7 pr-5 pb-4 space-y-2">
-                                <Link
-                                    to="/leaderboards/global"
-                                    onClick={onClose}
-                                    className="group flex items-center gap-4 py-3 text-lg opacity-90 hover:opacity-100 hover:text-(--accent-color) hover:translate-x-1.5 transition-all duration-200 ease-out"
-                                >
-                                    <img src={Leaderboards} alt="" className="w-7 h-7 object-contain transition-transform duration-200 group-hover:scale-110" />
-                                    <span>Leaderboards</span>
-                                </Link>
-                                <Link
-                                    to="/learn?status=favorite"
-                                    onClick={onClose}
-                                    className="group flex items-center gap-4 py-3 text-lg opacity-90 hover:opacity-100 hover:text-(--accent-color) hover:translate-x-1.5 transition-all duration-200 ease-out"
-                                >
-                                    <img src={Favourite} alt="" className="w-7 h-7 object-contain transition-transform duration-200 group-hover:scale-110" />
-                                    <span>Favourite Problems</span>
-                                </Link>
-                                <Link
-                                    to="/equathora-briefs"
-                                    onClick={onClose}
-                                    className="group flex items-center gap-4 py-3 text-lg opacity-90 hover:opacity-100 hover:text-(--accent-color) hover:translate-x-1.5 transition-all duration-200 ease-out"
-                                >
-                                    <img src={Mail} alt="" className="w-7 h-7 object-contain transition-transform duration-200 group-hover:scale-110" />
-                                    <span>Equathora Briefs</span>
-                                </Link>
+                                {renderNavigationItems(communityItems)}
                             </div>
                         )}
                     </div>
@@ -366,59 +360,18 @@ const Sidebar = ({ isOpen, onClose, dailyProblemTo, dailyProblemLoading }) => {
                         )}
                     </div>
 
-                    {/* More Section */}
+                    {/* Tools & Support Section */}
                     <div className="border-b border-gray-700/20">
                         <button
-                            onClick={() => toggleSection('more')}
+                            onClick={() => toggleSection('tools')}
                             className="w-full flex items-center justify-between px-5 py-4 font-semibold text-lg hover:bg-white/5 transition-colors"
                         >
-                            <span>More</span>
-                            {openSections.more ? <FaChevronUp size={20} /> : <FaChevronDown size={20} />}
+                            <span>Tools &amp; Support</span>
+                            {openSections.tools ? <FaChevronUp size={20} /> : <FaChevronDown size={20} />}
                         </button>
-                        {openSections.more && (
+                        {openSections.tools && (
                             <div className="pl-7 pr-5 pb-4 space-y-2">
-                                <Link
-                                    to="/teacher"
-                                    onClick={onClose}
-                                    className="group flex items-center gap-4 py-3 text-lg opacity-90 hover:opacity-100 hover:text-(--accent-color) hover:translate-x-1.5 transition-all duration-200 ease-out"
-                                >
-                                    <img src={Statistics} alt="" className="w-7 h-7 object-contain transition-transform duration-200 group-hover:scale-110" />
-                                    <span>Teacher Dashboard</span>
-                                </Link>
-                                <Link
-                                    to="/applymentor"
-                                    onClick={onClose}
-                                    className="group flex items-center gap-4 py-3 text-lg opacity-90 hover:opacity-100 hover:text-(--accent-color) hover:translate-x-1.5 transition-all duration-200 ease-out"
-                                >
-                                    <img src={Mentoring} alt="" className="w-7 h-7 object-contain transition-transform duration-200 group-hover:scale-110" />
-                                    <span>Join Teacher Network</span>
-                                </Link>
-                                <Link
-                                    to="/helpCenter"
-                                    onClick={onClose}
-                                    className="group flex items-center gap-4 py-3 text-lg opacity-90 hover:opacity-100 hover:text-(--accent-color) hover:translate-x-1.5 transition-all duration-200 ease-out"
-                                >
-                                    <img src={Faq} alt="" className="w-7 h-7 object-contain transition-transform duration-200 group-hover:scale-110" />
-                                    <span>Help Center</span>
-                                </Link>
-                                <Link
-                                    to="/about"
-                                    onClick={onClose}
-                                    className="group flex items-center gap-4 py-3 text-lg opacity-90 hover:opacity-100 hover:text-(--accent-color) hover:translate-x-1.5 transition-all duration-200 ease-out"
-                                >
-                                    <img src={AboutUs} alt="" className="w-7 h-7 object-contain transition-transform duration-200 group-hover:scale-110" />
-                                    <span>About Equathora</span>
-                                </Link>
-                                <a
-                                    href="https://discord.gg/s6tNSbyhB7"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={onClose}
-                                    className="group flex items-center gap-4 py-3 text-lg opacity-90 hover:opacity-100 hover:text-(--accent-color) hover:translate-x-1.5 transition-all duration-200 ease-out"
-                                >
-                                    <FaDiscord className="w-7 h-7 text-(--accent-color) transition-transform duration-200 group-hover:scale-110" />
-                                    <span>Join Discord</span>
-                                </a>
+                                {renderNavigationItems(toolsAndSupportItems)}
                             </div>
                         )}
                     </div>

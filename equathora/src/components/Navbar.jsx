@@ -34,7 +34,6 @@ import Books from '../assets/images/learningBooks.svg';
 import Sigma from '../assets/logo/TransparentSymbol.png';
 import Mail from '../assets/images/mail1.svg';
 import PremiumButton from './Premium/PremiumButton';
-import { FaSpinner } from 'react-icons/fa';
 
 const Navbar = () => {
   const { profile } = useUserProfile();
@@ -75,10 +74,16 @@ const Navbar = () => {
       text: "Browse Problems",
       description: "Explore all available challenges.",
       image: Books
+    },
+    {
+      to: "/learn?status=favorite",
+      text: "Favourite Problems",
+      description: "Quickly revisit starred problems.",
+      image: Favourite
     }
   ];
 
-  const discoverItems = [
+  const communityItems = [
     {
       to: '/leaderboards/global',
       text: "Leaderboards",
@@ -86,20 +91,27 @@ const Navbar = () => {
       image: Leaderboards
     },
     {
-      to: "/learn?status=favorite",
-      text: "Favourite Problems",
-      description: "Quickly revisit starred problems.",
-      image: Favourite,
-    },
-    {
       to: '/equathora-briefs',
       text: "Equathora Briefs",
       description: "Weekly product updates and math drops.",
       image: Mail
     },
+    {
+      to: '/applymentor',
+      text: "Join Teacher Network",
+      description: "Shape the future of Equathora teaching.",
+      image: Mentoring
+    },
+    {
+      to: "https://discord.gg/s6tNSbyhB7",
+      text: "Join our Discord",
+      description: "Meet the Equathora community.",
+      icon: <FaDiscord size={40} aria-hidden="true" color='var(--accent-color)' />,
+      external: true
+    }
   ];
 
-  const moreItems = [
+  const toolsAndSupportItems = [
     {
       to: '/teacher',
       text: "Teacher Dashboard",
@@ -113,12 +125,6 @@ const Navbar = () => {
       image: Statistics
     }] : []),
     {
-      to: '/applymentor',
-      text: "Join Teacher Network",
-      description: "Shape the future of Equathora teaching.",
-      image: Mentoring
-    },
-    {
       to: '/helpCenter',
       text: "Help Center",
       description: "FAQs and platform support.",
@@ -129,13 +135,6 @@ const Navbar = () => {
       text: "About equathora",
       description: "Learn about its mission and vision.",
       image: AboutUs
-    },
-    {
-      to: "https://discord.gg/s6tNSbyhB7",
-      text: "Join our Discord",
-      description: "Meet the Equathora community.",
-      icon: <FaDiscord size={40} aria-hidden="true" color='var(--accent-color)' />,
-      external: true
     }
   ];
 
@@ -231,10 +230,10 @@ const Navbar = () => {
                 <Dropdown label="Learn" items={learnItems} />
               </li>
               <li className='pl-6 lg:pl-4 shrink-0 max-lg:hidden text-(--secondary-color)'>
-                <Dropdown label="Discover" items={discoverItems} />
+                <Dropdown label="Community" items={communityItems} />
               </li>
               <li className='pl-6 lg:pl-4 shrink-0 max-lg:hidden text-(--secondary-color)'>
-                <Dropdown label="More" items={moreItems} />
+                <Dropdown label="Tools & Support" items={toolsAndSupportItems} />
               </li>
             </ul>
 
@@ -315,8 +314,9 @@ const Navbar = () => {
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
-        dailyProblemTo={dailyProblemTo}
-        dailyProblemLoading={dailyProblemLoading}
+        learnItems={learnItems}
+        communityItems={communityItems}
+        toolsAndSupportItems={toolsAndSupportItems}
       />
     </>
   );
