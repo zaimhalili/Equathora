@@ -103,7 +103,7 @@ const Navbar = () => {
     {
       to: '/teacher',
       text: "Teacher Dashboard",
-      description: "Manage classes, exercises, and student progress.",
+      description: "Manage classes, and student progress.",
       image: Statistics
     },
     ...(profile?.role === 'admin' ? [{
@@ -115,7 +115,7 @@ const Navbar = () => {
     {
       to: '/applymentor',
       text: "Join Teacher Network",
-      description: "Help shape the future of Equathora teaching.",
+      description: "Shape the future of Equathora teaching.",
       image: Mentoring
     },
     {

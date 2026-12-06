@@ -906,14 +906,12 @@ const Problem = () => {
                         setShowStreakPopup(true);
                     }
 
-                    window.dispatchEvent(new CustomEvent('equathora:stats-updated', {
-                        detail: {
-                            currentStreak: streakData.current,
-                            longestStreak: streakData.longest
-                        }
-                    }));
                 } catch (error) {
                     console.error('Failed to refresh streak after correct solve:', error);
+                } finally {
+                    window.dispatchEvent(new CustomEvent('equathora:problem-solved', {
+                        detail: { problemId: String(problem.id) }
+                    }));
                 }
             })();
         }

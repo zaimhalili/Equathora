@@ -381,8 +381,10 @@ export function UserStatsProvider({ children }) {
         };
 
         window.addEventListener('equathora:stats-updated', handleStatsUpdated);
+        window.addEventListener('equathora:problem-solved', handleStatsUpdated);
         return () => {
             window.removeEventListener('equathora:stats-updated', handleStatsUpdated);
+            window.removeEventListener('equathora:problem-solved', handleStatsUpdated);
         };
     }, [refreshStats]);
 

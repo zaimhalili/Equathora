@@ -3,11 +3,13 @@ import { getNextRecommendedProblem } from '@/lib/Dashboard/nextRecommendedProble
 
 const inFlightRecommendations = new Map();
 
-function loadRecommendedProblem(premium) {
-    const key = Boolean(premium);
+function loadRecommendedProblem(premium, refreshVersion) {
+    const key = `${Boolean(premium)}:${refreshVersion}`;
     if (!inFlightRecommendations.has(key)) {
-        const request = getNextRecommendedProblem(key).finally(() => {
-            inFlightRecommendations.delete(key);
+        const request = getNextRecommendedProblem(Boolean(premium)).finally(() => {
+            if (inFlightRecommendations.get(key) === request) {
+                inFlightRecommendations.delete(key);
+            }
         });
         inFlightRecommendations.set(key, request);
     }
@@ -16,7 +18,14 @@ function loadRecommendedProblem(premium) {
 
 export const useRecommendedProblem = (premium, isLoading) => {
     const [result, setResult] = useState(null);
-    const requestKey = `${Boolean(premium)}:${Boolean(isLoading)}`;
+    const [refreshVersion, setRefreshVersion] = useState(0);
+    const requestKey = `${Boolean(premium)}:${Boolean(isLoading)}:${refreshVersion}`;
+
+    useEffect(() => {
+        const refreshAfterSolve = () => setRefreshVersion(version => version + 1);
+        window.addEventListener('equathora:problem-solved', refreshAfterSolve);
+        return () => window.removeEventListener('equathora:problem-solved', refreshAfterSolve);
+    }, []);
 
     useEffect(() => {
         let isCancelled = false;
@@ -26,7 +35,7 @@ export const useRecommendedProblem = (premium, isLoading) => {
 
         async function loadProblem() {
             try {
-                const problem = await loadRecommendedProblem(premium);
+                const problem = await loadRecommendedProblem(premium, refreshVersion);
                 if (!isCancelled) {
                     setResult({ key: requestKey, problem: problem || null });
                 }
@@ -43,7 +52,7 @@ export const useRecommendedProblem = (premium, isLoading) => {
         return () => {
             isCancelled = true;
         };
-    }, [premium, isLoading, requestKey]);
+    }, [premium, isLoading, refreshVersion, requestKey]);
 
     const isFetching = isLoading || result?.key !== requestKey;
     const nextProblem = isFetching ? null : result.problem;

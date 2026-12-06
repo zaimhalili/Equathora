@@ -7,13 +7,19 @@ import { motion } from 'framer-motion';
 import LoadingSpinner from '../components/LoadingSpinner';
 import JourneyImg from '../assets/images/Journey-pana.svg';
 import { getProblemsAll } from '@/lib/problemService';
-import { annotateProblemStates } from '@/lib/problemProgress';
 import DailyTrack from '@/components/Journey/DailyTrack';
 import TopicCard from '@/components/Journey/TopicCard';
 import { useResetDiagnostic } from '@/hooks/useResetDiagnostic';
 import { useSubscription } from '@/hooks/SubscriptionContext.jsx';
 import { FaSpinner } from 'react-icons/fa';
 import { useUserStats } from '../context/UserStatsContext';
+import {
+    buildJourney,
+    getAllowedDifficulties,
+    getDailyRecommendedCandidates,
+    getSelectedSubjects,
+    SUBJECT_ORDER
+} from '@/lib/Dashboard/dailyRecommendations';
 
 const Journey = () => {
     const { resetDiagnosticTest, loading: isResetting } = useResetDiagnostic();
@@ -27,36 +33,7 @@ const Journey = () => {
     const [studentTopics, setStudentTopics] = useState([]);
     const [allProblems, setAllProblems] = useState([]);
 
-    const { stats } = useUserStats();
-
-    const SUBJECT_ORDER = [
-        "Algebra",
-        "Geometry",
-        "Functions",
-        "Probability & Combinatorics",
-        "Applied Mathematics"
-    ];
-
-    const DIFFICULTY_ORDER = {
-        Beginner: 0,
-        Easy: 1,
-        Standard: 2,
-        Intermediate: 3,
-        Medium: 4,
-        Challenging: 5,
-        Hard: 6,
-        Advanced: 7
-    };
-
-    // Which difficulties count as "recommended" for a given level. This no
-    // longer FILTERS out other problems - it only tags them, so topics still
-    // show their full problem list instead of a thin slice.
-    const LEVEL_TO_DIFFICULTIES = {
-        beginner: ["Beginner", "Easy", "Standard"],
-        intermediate: ["Easy", "Standard", "Intermediate", "Medium"],
-        advanced: ["Intermediate", "Medium", "Challenging", "Hard"],
-        competitive: ["Medium", "Challenging", "Hard", "Advanced"]
-    };
+    const { stats, loading: statsLoading } = useUserStats();
 
     // How many problems get pulled into TODAY's Daily Mission queue.
     // This is the only place weekly_commitment now limits anything -
@@ -68,69 +45,6 @@ const Journey = () => {
         "6+": 6
     };
     const DEFAULT_DAILY_TARGET = 3;
-
-    // A problem only counts as something we can hand to a user right now
-    // if it's either free, or the user actually has premium. Centralized
-    // here (and mirrored in nextRecommendedProblem.js) so Journey's Daily
-    // Mission queue and the site-wide Navbar/Sidebar "Daily Problem" link
-    // never disagree about what's actually accessible.
-    function isProblemAccessible(problem, hasPremium) {
-        return !problem?.is_premium || hasPremium;
-    }
-
-    function getSelectedSubjects(studentTopics) {
-        const selectedSubjects = new Set([
-            "Applied Mathematics"
-        ]);
-
-        (studentTopics || []).forEach(({ topic }) => {
-            switch (topic) {
-                case "algebra":
-                    selectedSubjects.add("Algebra");
-                    break;
-                case "geometry":
-                    selectedSubjects.add("Geometry");
-                    break;
-                case "calculus":
-                    selectedSubjects.add("Functions");
-                    break;
-                case "number_theory":
-                case "combinatorics":
-                    selectedSubjects.add("Probability & Combinatorics");
-                    break;
-                default:
-                    break;
-            }
-        });
-
-        return selectedSubjects;
-    }
-
-    function buildJourney(problems) {
-        const journey = {};
-
-        for (const p of problems || []) {
-            const subject = p.subject;
-            const topic = p.topic;
-
-            if (!journey[subject]) journey[subject] = {};
-            if (!journey[subject][topic]) journey[subject][topic] = [];
-
-            journey[subject][topic].push(p);
-        }
-
-        for (const subject of Object.keys(journey)) {
-            for (const topic of Object.keys(journey[subject])) {
-                journey[subject][topic].sort(
-                    (a, b) =>
-                        (DIFFICULTY_ORDER[a.difficulty] ?? 999) -
-                        (DIFFICULTY_ORDER[b.difficulty] ?? 999)
-                );
-            }
-        }
-
-        return journey;
-    }
 
     useEffect(() => {
         async function load() {
@@ -172,7 +86,7 @@ const Journey = () => {
     }, [studentTopics, allProblems]);
 
     const allowedDifficulties = useMemo(() => {
-        return LEVEL_TO_DIFFICULTIES[(studentProfile?.level ?? "").toLowerCase()] ?? [];
+        return getAllowedDifficulties(studentProfile?.level);
     }, [studentProfile]);
 
     // Ids of problems that match the student's current level. Used only to
@@ -215,57 +129,16 @@ const Journey = () => {
         setAttemptedSet(new Set(attemptedProblemIds.map((id) => String(id))));
     }, [completedProblemIds, attemptedProblemIds]);
 
-    const recommendedCandidates = useMemo(() => {
-        if (!personalizedJourney || Object.keys(personalizedJourney).length === 0) {
-            return [];
-        }
-
-        const candidates = [];
-        const seen = new Set();
-
-        for (const subject of SUBJECT_ORDER) {
-            const topics = personalizedJourney[subject];
-            if (!topics) continue;
-
-            for (const topicProblems of Object.values(topics)) {
-                const annotated = annotateProblemStates(
-                    topicProblems || [],
-                    completedSet,
-                    attemptedSet
-                );
-
-                for (const prob of annotated) {
-                    const isUncompleted = prob.state === "current" || prob.state === "unlocked";
-                    const isRecommendedLevel =
-                        !allowedDifficulties.length || allowedDifficulties.includes(prob.difficulty);
-                    const isAccessible = isProblemAccessible(prob, premium);
-
-                    if (isUncompleted && isRecommendedLevel && isAccessible && !seen.has(prob.id)) {
-                        seen.add(prob.id);
-                        candidates.push(prob);
-                    }
-                }
-            }
-        }
-
-        switch (studentProfile?.preferred_challenge) {
-            case "easy":
-                candidates.sort(
-                    (a, b) => (DIFFICULTY_ORDER[a.difficulty] ?? 999) - (DIFFICULTY_ORDER[b.difficulty] ?? 999)
-                );
-                break;
-            case "challenging":
-            case "extreme":
-                candidates.sort(
-                    (a, b) => (DIFFICULTY_ORDER[b.difficulty] ?? 999) - (DIFFICULTY_ORDER[a.difficulty] ?? 999)
-                );
-                break;
-            default:
-                break;
-        }
-
-        return candidates;
-    }, [personalizedJourney, completedSet, attemptedSet, allowedDifficulties, studentProfile, premium]);
+    const recommendedCandidates = useMemo(
+        () => getDailyRecommendedCandidates(personalizedJourney, {
+            studentProfile,
+            allowedDifficulties,
+            completedSet,
+            attemptedSet,
+            premium
+        }),
+        [personalizedJourney, studentProfile, allowedDifficulties, completedSet, attemptedSet, premium]
+    );
 
     const recommendedQueue = useMemo(
         () => recommendedCandidates.slice(0, dailyTargetCount),
@@ -344,6 +217,7 @@ const Journey = () => {
                             weeklyCommitment={studentProfile?.weekly_commitment}
                             totalRecommendedCount={recommendedCandidates.length}
                             isPremiumUser={premium}
+                            isLoading={loading || subLoading || statsLoading}
                         />
 
                         {/* Learning Paths / Dropdowns */}

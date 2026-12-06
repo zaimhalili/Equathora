@@ -28,7 +28,8 @@ const DailyTrack = ({
     recommendedQueue = [],
     weeklyCommitment,
     totalRecommendedCount = 0,
-    isPremiumUser = false
+    isPremiumUser = false,
+    isLoading = false
 }) => {
     const streakDays = streak?.current_streak ?? streak?.streak ?? 0;
     const todayMinutes = todayProgress?.minutes_today ?? todayProgress?.today_minutes ?? 0;
@@ -185,21 +186,30 @@ const DailyTrack = ({
                         })}
                     </div>
                 </>
+            ) : isLoading ? (
+                <div
+                    className="rounded-xl border border-(--french-gray) bg-white/5 p-6 flex items-center justify-center gap-3 text-(--secondary-color)"
+                    role="status"
+                    aria-busy="true"
+                >
+                    <span className="h-5 w-5 rounded-full border-2 border-current border-t-transparent animate-spin" aria-hidden="true" />
+                    <span>Finding your next recommended problem...</span>
+                </div>
             ) : (
                 <div className="rounded-xl border border-(--french-gray) bg-white/5 p-6 flex flex-col items-center text-center gap-3">
                     <FaCheckCircle className="text-3xl text-(--accent-color)" />
                     <h3 className="text-xl font-bold">
-                        You're all caught up!
+                        No recommended problem right now
                     </h3>
                     <p className="text-sm text-(--secondary-color) max-w-md">
-                        You've cleared today's picks. Browse the full learning paths below to keep going or get ahead.
+                        There are no new problems available for your current level and learning tracks. Browse all tracks or update your learning goals to find more.
                     </p>
 
                     <a
                         href="#learning-paths"
                         className="px-6 py-3 rounded-xl bg-[linear-gradient(0deg,var(--accent-color),var(--dark-accent-color))] !text-white font-semibold flex items-center justify-center gap-2 active:scale-95 transition-all hover:bg-[linear-gradient(0deg,var(--dark-accent-color),var(--dark-accent-color))]"
                     >
-                        Review All Tracks
+                        Browse Learning Paths
                         <FaArrowRight size={12} />
                     </a>
                 </div>
