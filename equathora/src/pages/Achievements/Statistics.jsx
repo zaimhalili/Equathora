@@ -10,7 +10,7 @@ import ChartTooltip from '../../components/ui/ChartTooltip';
 import AccuracyProgressBar from '../../components/ui/AccuracyProgressBar';
 
 const Statistics = () => {
-  const { stats, loading } = useUserStats();
+  const { stats, loading, error, refreshStats } = useUserStats();
   const [isAnimated, setIsAnimated] = useState(false);
 
   const solved = stats.problemsSolved || 0;
@@ -80,6 +80,21 @@ const Statistics = () => {
         <h2>Your Learning Statistics</h2>
         <p>Track your progress and see how you're improving over time</p>
       </div>
+
+      {error && (
+        <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border border-red-400/30 bg-red-950/30 px-4 py-3 text-sm text-red-100" role="alert">
+          <span>
+            Couldn’t refresh your latest statistics. {stats.lastUpdated ? 'Showing the most recently saved values.' : 'Some values may be unavailable.'}
+          </span>
+          <button
+            type="button"
+            onClick={() => refreshStats({ force: true })}
+            className="rounded-full bg-red-700 px-4 py-2 font-semibold text-white transition-colors hover:bg-red-600"
+          >
+            Try again
+          </button>
+        </div>
+      )}
 
       {/* Overview Cards */}
       <div className="stats-overview">

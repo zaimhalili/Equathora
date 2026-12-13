@@ -30,9 +30,11 @@ export function buildAchievements(userStats = {}) {
     const mediumProblems = diff.medium || 0;
     const easyProblems = diff.easy || 0;
     const perfectStreak = userStats.perfectStreak || 0;
-    const topicsExplored = Array.isArray(userStats.favoriteTopics)
-        ? userStats.favoriteTopics.length
-        : Object.keys(userStats.favoriteTopics || {}).length || 0;
+    const topicsExplored = Number(userStats.topicsExplored ?? (
+        Array.isArray(userStats.favoriteTopics)
+            ? userStats.favoriteTopics.length
+            : Object.keys(userStats.favoriteTopics || {}).length || 0
+    ));
     const longestSession = userStats.longestSession || 0;
     const bestStreak = Number(userStats.bestStreak ?? userStats.longestStreak ?? userStats.longest_streak ?? streakDays);
     const accountCreated = userStats.joinDate ? new Date(userStats.joinDate).getTime() : Date.now();

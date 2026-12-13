@@ -26,6 +26,7 @@ const defaultStats = {
     totalTimeMinutes: 0,
     totalTimeSeconds: 0,
     perfectStreak: 0,
+    longestSession: 0,
     favoriteTopics: [],
     solvedTopics: [],
     topicFrequency: [],
@@ -265,6 +266,7 @@ async function aggregateStats() {
 
         const totalTimeMinutes = Number(achievementProgress?.total_time_minutes || 0);
         const totalTimeSeconds = totalTimeMinutes * 60;
+        const solvedTopics = getSolvedTopics(allProblems, filteredCompletedIds);
 
         const username = session?.user?.user_metadata?.username
             || session?.user?.user_metadata?.preferred_username
@@ -285,10 +287,12 @@ async function aggregateStats() {
             totalSubmissions: (userSubmissions || []).length,
             totalTimeMinutes,
             totalTimeSeconds,
+            perfectStreak: Number(achievementProgress?.perfect_streak || 0),
+            longestSession: Number(achievementProgress?.longest_session || 0),
             completedProblemIds: filteredCompletedIds,
             attemptedProblemIds: uniqueAttemptedProblemIds,
             favoriteTopics,
-            solvedTopics: getSolvedTopics(allProblems, filteredCompletedIds),
+            solvedTopics,
             topicFrequency: Array.isArray(achievementProgress?.topicFrequency) ? achievementProgress.topicFrequency : [],
             difficultyBreakdown,
             ...learningTrends,
@@ -329,6 +333,7 @@ export function UserStatsProvider({ children }) {
         }
         return cachedStats || defaultStats;
     });
+    const [error, setError] = useState(null);
     const [loading, setLoading] = useState(() => !statsRef.current.lastUpdated);
 
     const refreshStats = useCallback(({ force = false } = {}) => {
@@ -349,9 +354,14 @@ export function UserStatsProvider({ children }) {
                 lastRefreshAtRef.current = Date.now();
                 setStats(fetchedStats);
                 setCachedStats(fetchedStats);
+                setError(null);
                 return fetchedStats;
             })
-            .catch(() => statsRef.current)
+            .catch((refreshError) => {
+                console.error('Failed to refresh user stats:', refreshError);
+                setError(refreshError);
+                return statsRef.current;
+            })
             .finally(() => {
                 refreshInFlightRef.current = null;
                 if (shouldShowLoading) setLoading(false);
@@ -390,12 +400,11 @@ export function UserStatsProvider({ children }) {
 
     useEffect(() => {
         if (previousPathRef.current === location.pathname) return;
+        const wasOnAchievementsRoute = previousPathRef.current.startsWith('/achievements');
+        const isOnAchievementsRoute = location.pathname.startsWith('/achievements');
         previousPathRef.current = location.pathname;
 
-        const isAchievementsRoute = location.pathname.startsWith('/achievements');
-        if (!isAchievementsRoute) {
-            void refreshStats();
-        }
+        void refreshStats({ force: isOnAchievementsRoute && !wasOnAchievementsRoute });
     }, [location.pathname, refreshStats]);
 
     useEffect(() => {
@@ -414,12 +423,13 @@ export function UserStatsProvider({ children }) {
     }, [refreshStats]);
 
     return (
-        <UserStatsContext.Provider value={{ stats, loading, refreshStats }}>
+        <UserStatsContext.Provider value={{ stats, loading, error, refreshStats }}>
             {children}
         </UserStatsContext.Provider>
     );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useUserStats() {
     const context = useContext(UserStatsContext);
     if (!context) {
